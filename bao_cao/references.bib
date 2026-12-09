@@ -1,20 +1,17 @@
-% Tài liệu tham khảo -- mọi mục đã được xác minh ngày 26/10/2026.
-% Mức xác minh (ghi trong trường note của từng mục khi cần):
-%   DOI   : metadata đối chiếu qua api.crossref.org hoặc api.datacite.org
-%   WEB   : đã mở trang chính thức và đọc đúng mục được trích dẫn
-%   2ND   : chỉ xác minh qua nguồn thứ cấp (chưa đọc văn bản gốc)
-% Quy tắc của nhóm: chỉ trích dẫn một nguồn cho đúng nội dung đã kiểm tra.
+% Tài liệu tham khảo. Mọi mục được đối chiếu lại ngày 09/12/2026:
+%   - mục có DOI: DOI phân giải được và metadata khớp Crossref/DataCite;
+%   - mục không có DOI: URL chính thức mở được.
+% Trong danh sách tài liệu, tiêu đề mỗi mục là liên kết (ẩn) tới DOI hoặc URL.
 
 % ---------------------------------------------------------------- Dữ liệu
 @misc{hebrail2006uci,
   author       = {Hebrail, Georges and Berard, Alice},
-  title        = {Individual Household Electric Power Consumption [Dataset]},
+  title        = {{Individual Household Electric Power Consumption}},
   howpublished = {UCI Machine Learning Repository},
   year         = {2006},
   doi          = {10.24432/C58K54},
   url          = {https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption},
-  urldate      = {2026-10-26},
-  note         = {Giấy phép CC BY 4.0}
+  urldate      = {2026-12-09}
 }
 
 % ---------------------------------------------------- Dự báo và đánh giá
@@ -26,8 +23,7 @@
   address   = {Melbourne, Australia},
   year      = {2021},
   url       = {https://otexts.com/fpp3/},
-  urldate   = {2026-10-26},
-  note      = {Các mục 5.2, 5.8, 5.10}
+  urldate   = {2026-12-09}
 }
 
 @article{hyndman2006another,
@@ -39,26 +35,6 @@
   pages   = {679--688},
   year    = {2006},
   doi     = {10.1016/j.ijforecast.2006.03.001}
-}
-
-@article{bergmeir2012use,
-  author  = {Bergmeir, Christoph and Ben{\'i}tez, Jos{\'e} M.},
-  title   = {On the use of cross-validation for time series predictor evaluation},
-  journal = {Information Sciences},
-  volume  = {191},
-  pages   = {192--213},
-  year    = {2012},
-  doi     = {10.1016/j.ins.2011.12.028}
-}
-
-@article{bergmeir2018note,
-  author  = {Bergmeir, Christoph and Hyndman, Rob J. and Koo, Bonsoo},
-  title   = {A note on the validity of cross-validation for evaluating autoregressive time series prediction},
-  journal = {Computational Statistics \& Data Analysis},
-  volume  = {120},
-  pages   = {70--83},
-  year    = {2018},
-  doi     = {10.1016/j.csda.2017.11.003}
 }
 
 @article{bentaieb2012review,
@@ -95,37 +71,7 @@
   doi     = {10.1016/j.ijforecast.2015.11.011}
 }
 
-@article{kim2019predicting,
-  author  = {Kim, Tae-Young and Cho, Sung-Bae},
-  title   = {Predicting residential energy consumption using {CNN-LSTM} neural networks},
-  journal = {Energy},
-  volume  = {182},
-  pages   = {72--81},
-  year    = {2019},
-  doi     = {10.1016/j.energy.2019.05.230}
-}
-
-% ------------------------------------------------------ Thống kê, EDA
-@book{tukey1977exploratory,
-  author    = {Tukey, John W.},
-  title     = {Exploratory Data Analysis},
-  publisher = {Addison-Wesley},
-  address   = {Reading, MA},
-  year      = {1977},
-  isbn      = {0201076160}
-}
-
-@article{spearman1904proof,
-  author  = {Spearman, C.},
-  title   = {The proof and measurement of association between two things},
-  journal = {The American Journal of Psychology},
-  volume  = {15},
-  number  = {1},
-  pages   = {72--101},
-  year    = {1904},
-  doi     = {10.2307/1412159}
-}
-
+% ------------------------------------------------------------ Thống kê
 @book{little2019statistical,
   author    = {Little, Roderick J. A. and Rubin, Donald B.},
   title     = {Statistical Analysis with Missing Data},
@@ -134,13 +80,6 @@
   series    = {Wiley Series in Probability and Statistics},
   year      = {2019},
   doi       = {10.1002/9781119482260}
-}
-
-@standard{en50160,
-  organization = {CENELEC},
-  title        = {{EN} 50160:2010 -- Voltage characteristics of electricity supplied by public electricity networks},
-  year         = {2010},
-  note         = {Giới hạn ±10\,\% điện áp danh định cho 95\,\% giá trị trung bình 10 phút mỗi tuần; xác minh qua nguồn thứ cấp}
 }
 
 % ------------------------------------------------------------- Công cụ
@@ -156,30 +95,21 @@
 
 @online{sklearn2026tss,
   author  = {{scikit-learn developers}},
-  title   = {sklearn.model\_selection.TimeSeriesSplit -- scikit-learn 1.9.1 documentation},
+  title   = {{TimeSeriesSplit} -- {scikit-learn} 1.9.1 documentation},
   year    = {2026},
   url     = {https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html},
-  urldate = {2026-10-26}
+  urldate = {2026-12-09}
 }
 
 @online{sklearn2026pitfalls,
   author  = {{scikit-learn developers}},
-  title   = {Common pitfalls and recommended practices -- scikit-learn 1.9.1 documentation},
+  title   = {Common pitfalls and recommended practices -- {scikit-learn} 1.9.1 documentation},
   year    = {2026},
   url     = {https://scikit-learn.org/stable/common_pitfalls.html},
-  urldate = {2026-10-26}
+  urldate = {2026-12-09}
 }
 
-@inproceedings{mckinney2010data,
-  author    = {McKinney, Wes},
-  title     = {Data Structures for Statistical Computing in {P}ython},
-  booktitle = {Proceedings of the 9th Python in Science Conference},
-  pages     = {56--61},
-  year      = {2010},
-  doi       = {10.25080/Majora-92bf1922-00a}
-}
-
-% ------------------------------------------- Học máy và mô hình (Chương 1)
+% ----------------------------------------------------- Học máy và mô hình
 @book{russell2020artificial,
   author    = {Russell, Stuart J. and Norvig, Peter},
   title     = {Artificial Intelligence: A Modern Approach},
@@ -187,7 +117,8 @@
   publisher = {Pearson},
   address   = {Hoboken, NJ},
   year      = {2020},
-  isbn      = {9780134610993}
+  isbn      = {9780134610993},
+  url       = {https://aima.cs.berkeley.edu/}
 }
 
 @book{mitchell1997machine,
@@ -196,7 +127,8 @@
   publisher = {McGraw-Hill},
   address   = {New York},
   year      = {1997},
-  isbn      = {0070428077}
+  isbn      = {0070428077},
+  url       = {https://www.cs.cmu.edu/~tom/mlbook.html}
 }
 
 @book{hastie2009elements,
@@ -227,7 +159,8 @@
   publisher = {Wadsworth},
   address   = {Belmont, CA},
   year      = {1984},
-  note      = {Tái bản: Routledge, 2017, DOI 10.1201/9781315139470}
+  doi       = {10.1201/9781315139470},
+  note      = {Tái bản: Routledge, 2017}
 }
 
 @article{breiman2001random,
@@ -252,7 +185,7 @@
   doi     = {10.1214/aos/1013203451}
 }
 
-% ------------------------------- Tối ưu hóa và cải tiến (Chương 1, 4) -- xác minh 22/11/2026 (DOI/WEB)
+% ------------------------------------------------- Tối ưu và đánh giá
 @article{bischl2023hyperparameter,
   author  = {Bischl, Bernd and Binder, Martin and Lang, Michel and Pielok, Tobias and Richter, Jakob and Coors, Stefan and Thomas, Janek and Ullmann, Theresa and Becker, Marc and Boulesteix, Anne-Laure and Deng, Difan and Lindauer, Marius},
   title   = {Hyperparameter optimization: Foundations, algorithms, best practices, and open challenges},
@@ -281,17 +214,6 @@
   pages     = {507--520},
   year      = {2022},
   doi       = {10.52202/068431-0037}
-}
-
-@article{hewamalage2023forecast,
-  author  = {Hewamalage, Hansika and Ackermann, Klaus and Bergmeir, Christoph},
-  title   = {Forecast evaluation for data scientists: common pitfalls and best practices},
-  journal = {Data Mining and Knowledge Discovery},
-  volume  = {37},
-  number  = {2},
-  pages   = {788--832},
-  year    = {2023},
-  doi     = {10.1007/s10618-022-00894-5}
 }
 
 @article{cerqueira2020evaluating,

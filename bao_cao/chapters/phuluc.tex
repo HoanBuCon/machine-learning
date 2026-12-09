@@ -21,3 +21,99 @@ Claude Code (Anthropic) và Codex (OpenAI) &
 - Chỉnh sửa nội dung; chịu trách nhiệm về toàn bộ báo cáo và giải thích được mọi phần khi vấn đáp. \\ \hline
 \end{tabularx}
 \endgroup
+
+\chapter{KẾT QUẢ CHI TIẾT}
+\label{app:results}
+
+Phụ lục này trình bày kết quả theo từng fold và các chỉ số bổ sung. Mọi bảng được sinh tự động từ thư mục \code{ket_qua} bằng tệp \code{bao_cao/scripts/sinh_bang.py}.
+
+\section{Kết quả kiểm định chéo theo từng fold}
+Bảng~\ref{tab:folds_a0} là MAE trên phần kiểm định của từng fold ở bước A0, gồm cả bốn mô hình cơ sở. Bảng~\ref{tab:folds_steps} là MAE của các mô hình ở bước A1, A2 và A3. Fold 4 có MAE thấp nhất ở mọi mô hình trừ Mean, phù hợp với nhận xét về mùa vụ ở Mục~\ref{sec:cv_results}.
+
+\input{tables/tab_folds_a0}
+
+\input{tables/tab_folds_steps}
+
+\section{Chỉ số bổ sung trên tập kiểm tra}
+Bảng~\ref{tab:test_full} là RMSE và MAPE trên tập kiểm tra, bổ sung cho MAE ở Bảng~\ref{tab:test}. Bảng~\ref{tab:seeds} là MAE của mô hình cuối khi huấn luyện lại với 5 hạt giống ngẫu nhiên khác nhau.
+
+\input{tables/tab_test_full}
+
+\input{tables/tab_seeds}
+
+\section{Thời gian huấn luyện}
+Bảng~\ref{tab:fit_time} là thời gian huấn luyện trung bình mỗi fold, đo trên máy 16 luồng. Thời gian thay đổi nhẹ giữa các lần chạy. Thời gian của XGBoost ở bước A2 thay đổi theo $h$ vì cấu hình tối ưu có số cây và độ sâu khác nhau.
+
+\input{tables/tab_fit_time}
+
+\chapter{MÔI TRƯỜNG VÀ TÁI LẬP KẾT QUẢ}
+\label{app:env}
+
+\section{Môi trường và thư viện}
+Mọi thực nghiệm chạy bằng Python 3.11 với các thư viện ở Bảng~\ref{tab:env}. Danh sách đầy đủ nằm trong tệp \code{requirements.txt}.
+
+\begin{table}[H]
+    \centering
+    \caption{Thư viện và phiên bản}
+    \label{tab:env}
+    \small
+    \begin{tabular}{|l|c|l|}
+        \hline
+        \textbf{Thư viện} & \textbf{Phiên bản} & \textbf{Vai trò} \\ \hline
+        numpy & 2.4.6 & Tính toán số \\ \hline
+        pandas & 3.1.0 & Xử lý bảng, chuỗi thời gian \\ \hline
+        pyarrow & 26.0.0 & Đọc và ghi tệp Parquet \\ \hline
+        scikit-learn & 1.9.1 & Pipeline, Linear Regression, Ridge, Random Forest, TimeSeriesSplit \\ \hline
+        xgboost & 3.1.1 & XGBoost \\ \hline
+        matplotlib & 3.11.2 & Vẽ hình \\ \hline
+        seaborn & 0.13.2 & Vẽ hình thống kê \\ \hline
+        holidays & 0.109 & Lịch ngày lễ của Pháp \\ \hline
+    \end{tabular}
+\end{table}
+
+\section{Tổ chức mã nguồn}
+Mã nguồn gồm bốn notebook chạy theo thứ tự và một gói \code{src} dùng chung (Bảng~\ref{tab:code}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tổ chức mã nguồn}
+    \label{tab:code}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.8cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Tệp} & \textbf{Nội dung} \\ \hline
+        \code{notebooks/01_eda.ipynb} & Tải dữ liệu, khảo sát, chất lượng dữ liệu, tạo chuỗi điện năng theo giờ \\ \hline
+        \code{notebooks/02_chuan_bi_du_lieu.ipynb} & Bảng có giám sát, chia theo thời gian, đường ống tiền xử lý \\ \hline
+        \code{notebooks/03_huan_luyen_danh_gia.ipynb} & Mô hình cơ sở, ba mô hình ban đầu, kiểm định chéo, phân tích lỗi \\ \hline
+        \code{notebooks/04_toi_uu_cai_tien.ipynb} & Đường cong học tập và kiểm định, đặc trưng mới, tối ưu siêu tham số, ablation, tập kiểm tra \\ \hline
+        \code{src/features.py} & Tạo đặc trưng, chia tập huấn luyện và kiểm tra \\ \hline
+        \code{src/models.py} & Mô hình cơ sở và các Pipeline của mô hình học máy \\ \hline
+        \code{src/evaluation.py} & Chỉ số đánh giá, fold thời gian, tập mẫu dùng chung, kiểm định chéo, đánh giá trên tập kiểm tra \\ \hline
+    \end{tabularx}
+\end{table}
+
+\section{Cấu hình mô hình cuối}
+Cấu hình cuối được ghi vào tệp \code{ket_qua/cau_hinh_cuoi.json} trước khi dùng tập kiểm tra. Bộ đặc trưng là SUB, gồm 21 đặc trưng của BASE và 6 đặc trưng công tơ phụ. Bảng~\ref{tab:final_config} là siêu tham số của XGBoost ở từng tầm dự báo; các siêu tham số còn lại giữ giá trị mặc định của thư viện, với hạt giống 42.
+
+\begin{table}[H]
+    \centering
+    \caption{Siêu tham số của mô hình cuối}
+    \label{tab:final_config}
+    \small
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Siêu tham số} & \textbf{$h = 1$} & \textbf{$h = 6$} & \textbf{$h = 12$} & \textbf{$h = 24$} \\ \hline
+        \code{n_estimators} & 400 & 200 & 800 & 200 \\ \hline
+        \code{learning_rate} & 0,03 & 0,03 & 0,01 & 0,03 \\ \hline
+        \code{max_depth} & 8 & 6 & 6 & 6 \\ \hline
+        \code{min_child_weight} & 20 & 1 & 10 & 1 \\ \hline
+        \code{subsample} & 1,0 & 0,8 & 1,0 & 0,8 \\ \hline
+        \code{colsample_bytree} & 0,9 & 0,9 & 0,7 & 0,9 \\ \hline
+        \code{reg_lambda} & 10 & 10 & 0,1 & 10 \\ \hline
+    \end{tabular}
+\end{table}
+
+\section{Các bước tái lập}
+Kết quả được tái lập theo bốn bước. Bước một tạo môi trường ảo và cài các thư viện trong \code{requirements.txt}. Bước hai chạy \code{01_eda.ipynb}; lần chạy đầu tự tải tệp nén khoảng 20 MB từ UCI và tạo các tệp Parquet theo phút và theo giờ. Bước ba chạy lần lượt ba notebook còn lại. Notebook 03 chạy khoảng 2 phút và notebook 04 khoảng 40 phút trên máy 16 luồng, phần lớn thời gian dành cho tìm kiếm siêu tham số. Bước bốn sinh lại bảng và hình của báo cáo bằng hai tệp trong \code{bao_cao/scripts}, rồi biên dịch báo cáo bằng XeLaTeX và Biber.
+
+Mọi mô hình dùng hạt giống ngẫu nhiên 42. Chạy lại notebook 03 từ đầu trong một môi trường ảo mới cho kết quả trùng khớp đến sai số làm tròn ($10^{-14}$).
