@@ -114,6 +114,4 @@ Cấu hình cuối được ghi vào tệp \code{ket_qua/cau_hinh_cuoi.json} tr�
 \end{table}
 
 \section{Các bước tái lập}
-Kết quả được tái lập theo bốn bước. Bước một tạo môi trường ảo và cài các thư viện trong \code{requirements.txt}. Bước hai chạy \code{01_eda.ipynb}; lần chạy đầu tự tải tệp nén khoảng 20 MB từ UCI và tạo các tệp Parquet theo phút và theo giờ. Bước ba chạy lần lượt ba notebook còn lại. Notebook 03 chạy khoảng 2 phút và notebook 04 khoảng 40 phút trên máy 16 luồng, phần lớn thời gian dành cho tìm kiếm siêu tham số. Bước bốn sinh lại bảng và hình của báo cáo bằng hai tệp trong \code{bao_cao/scripts}, rồi biên dịch báo cáo bằng XeLaTeX và Biber.
-
-Mọi mô hình dùng hạt giống ngẫu nhiên 42. Chạy lại notebook 03 từ đầu trong một môi trường ảo mới cho kết quả trùng khớp đến sai số làm tròn ($10^{-14}$).
+Bước một tạo môi trường ảo và cài các thư viện trong \code{requirements.txt}. Bước hai chạy \code{01_eda.ipynb}; lần chạy đầu tự tải dữ liệu từ UCI (khoảng 20 MB). Bước ba chạy lần lượt ba notebook còn lại; notebook 03 mất khoảng 2 phút, notebook 04 khoảng 40 phút trên máy 16 luồng. Bước bốn sinh lại bảng, hình bằng \code{bao_cao/scripts} và biên dịch báo cáo bằng XeLaTeX. Mọi mô hình dùng hạt giống 42; chạy lại notebook 03 trong môi trường mới cho kết quả trùng khớp đến $10^{-14}$.
