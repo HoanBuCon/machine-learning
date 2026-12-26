@@ -5,129 +5,264 @@
 \label{sec:ml_overview}
 
 \subsection{Trí tuệ nhân tạo và học máy}
-Trí tuệ nhân tạo (Artificial Intelligence) là lĩnh vực nghiên cứu và xây dựng các tác tử có khả năng tiếp nhận thông tin từ môi trường và hành động để đạt mục tiêu~\cite{russell2020artificial}. Học máy (Machine Learning) là một nhánh của trí tuệ nhân tạo, nghiên cứu các chương trình tự cải thiện hiệu năng nhờ dữ liệu thay vì được lập trình tường minh từng quy tắc. Theo Mitchell~\cite{mitchell1997machine}, một chương trình được gọi là học từ kinh nghiệm $E$ đối với lớp nhiệm vụ $T$ và thước đo hiệu năng $P$ nếu hiệu năng trên $T$, đo bằng $P$, được cải thiện nhờ $E$. Trong đề tài này, $T$ là dự báo điện năng của giờ $t+h$, $E$ là dữ liệu đo trong quá khứ và $P$ là sai số tuyệt đối trung bình trên dữ liệu mô hình chưa từng thấy.
+Trí tuệ nhân tạo (Artificial Intelligence -- AI) là lĩnh vực xây dựng các hệ thống máy tính thực hiện được những việc đòi hỏi trí thông minh. Học máy (Machine Learning -- ML) là một nhánh của AI. Thay vì được lập trình sẵn bằng các quy tắc, chương trình học máy cải thiện hiệu năng nhờ dữ liệu.
+
+Theo định nghĩa của Mitchell~\cite[mục 1.1]{mitchell1997machine}, chương trình học từ kinh nghiệm $E$ đối với nhiệm vụ $T$ và thước đo $P$ nếu hiệu năng trên $T$, đo bằng $P$, tăng lên nhờ $E$. Trong đề tài, $T$ là dự báo điện năng của giờ $t+h$, $E$ là dữ liệu đo trong quá khứ và $P$ là sai số trên dữ liệu mô hình chưa thấy.
+
+Học máy thường được chia thành ba nhóm theo loại tín hiệu học. Học có giám sát học từ các cặp đầu vào và đầu ra đã biết. Học không giám sát tìm cấu trúc trong dữ liệu không có đầu ra, ví dụ phân cụm. Học tăng cường học chính sách hành động từ phần thưởng nhận được. Đề tài thuộc nhóm thứ nhất.
 
 \subsection{Học có giám sát và bài toán hồi quy}
-Học máy thường được chia thành học có giám sát, học không giám sát và học tăng cường~\cite{russell2020artificial,hastie2009elements}. Trong học có giám sát, dữ liệu gồm các cặp $(\mathbf{x}_i, y_i)$ và mô hình học một ánh xạ từ đầu vào $\mathbf{x}$ đến đầu ra $y$; khi $y$ là số thực liên tục, bài toán là hồi quy. Mô hình được chọn bằng cách cực tiểu hóa sai số trung bình trên tập huấn luyện, có thể kèm thành phần điều chuẩn $\Omega(f)$ để hạn chế độ phức tạp~\cite{hastie2009elements}:
+Trong học có giám sát, dữ liệu gồm $N$ cặp $(\mathbf{x}_i, y_i)$ với $\mathbf{x}_i \in \mathbb{R}^p$ là vectơ đặc trưng và $y_i$ là đầu ra. Mô hình học một ánh xạ $f$ sao cho $f(\mathbf{x})$ gần $y$. Khi $y$ là nhãn rời rạc, bài toán là phân loại. Khi $y$ là số thực liên tục, bài toán là hồi quy.
+
+Mô hình được chọn trong một họ hàm $\mathcal{F}$ bằng cách cực tiểu hóa sai số trung bình trên tập huấn luyện, có thể cộng thêm số hạng điều chuẩn $\Omega(f)$ để hạn chế độ phức tạp~\cite[mục 2.8.1]{hastie2009elements}:
 \begin{equation}
     \hat{f} = \argmin_{f \in \mathcal{F}} \; \frac{1}{N}\sum_{i=1}^{N} L\big(y_i, f(\mathbf{x}_i)\big) + \lambda\,\Omega(f),
     \label{eq:erm}
 \end{equation}
-trong đó $L$ là hàm mất mát (ví dụ bình phương sai số) và $\lambda \ge 0$ điều khiển mức điều chuẩn.
+trong đó $L$ là hàm mất mát và $\lambda \ge 0$ là hệ số điều chuẩn. Với hồi quy, hàm mất mát thường dùng là bình phương sai số $L(y, \hat{y}) = (y - \hat{y})^2$.
 
-\subsection{Tổng quát hóa, quá khớp và chưa khớp}
-Mục tiêu của mô hình là dự báo tốt trên dữ liệu mới chứ không chỉ trên dữ liệu đã học. Với mất mát bình phương, sai số kỳ vọng tại một điểm được phân rã thành nhiễu không thể giảm, bình phương độ chệch (bias) và phương sai (variance) của mô hình~\cite[mục 7.3]{hastie2009elements}. Mô hình quá đơn giản có độ chệch lớn và cho sai số cao trên cả tập huấn luyện lẫn tập kiểm định (chưa khớp). Mô hình quá phức tạp học cả nhiễu của dữ liệu huấn luyện, cho sai số huấn luyện nhỏ nhưng sai số kiểm định lớn (quá khớp). Vì vậy dữ liệu được chia thành tập huấn luyện để học tham số, tập kiểm định (hoặc kiểm định chéo) để so sánh và lựa chọn mô hình, và tập kiểm tra chỉ dùng một lần ở cuối để ước lượng sai số trên dữ liệu mới~\cite{hastie2009elements}.
+Mỗi mô hình có hai loại tham số. Tham số, như trọng số của hồi quy tuyến tính hay giá trị ở lá của cây, được học từ dữ liệu khi giải~\eqref{eq:erm}. Siêu tham số, như số cây hay độ sâu tối đa, quy định họ hàm $\mathcal{F}$ và mức điều chuẩn, nên phải chọn trước khi huấn luyện (Mục~\ref{sec:hpo_theory}).
+
+\subsection{Độ chệch, phương sai, quá khớp và chưa khớp}
+Mô hình cần dự báo tốt trên dữ liệu mới chứ không chỉ trên dữ liệu đã học. Giả sử $y = f(\mathbf{x}) + \varepsilon$ với nhiễu $\varepsilon$ có kỳ vọng 0 và phương sai $\sigma^2_\varepsilon$. Với mất mát bình phương, sai số kỳ vọng của mô hình $\hat{f}$ tại điểm $\mathbf{x}_0$ tách thành ba phần~\cite[mục 7.3]{hastie2009elements}:
+\begin{equation}
+    \mathrm{Err}(\mathbf{x}_0) = \sigma^2_\varepsilon + \big[\mathbb{E}\hat{f}(\mathbf{x}_0) - f(\mathbf{x}_0)\big]^2 + \mathbb{E}\big[\hat{f}(\mathbf{x}_0) - \mathbb{E}\hat{f}(\mathbf{x}_0)\big]^2 .
+    \label{eq:bias_variance}
+\end{equation}
+Phần thứ nhất là nhiễu không giảm được. Phần thứ hai là bình phương độ chệch (bias): mức sai lệch trung bình của mô hình so với hàm thật. Phần thứ ba là phương sai (variance): mức dao động của mô hình khi tập huấn luyện thay đổi.
+
+Mô hình quá đơn giản có độ chệch lớn. Nó cho sai số cao trên cả tập huấn luyện lẫn tập kiểm định; đó là chưa khớp (underfitting). Mô hình quá phức tạp học cả nhiễu. Nó cho sai số huấn luyện nhỏ nhưng sai số kiểm định lớn; đó là quá khớp (overfitting). Giữa hai trường hợp này là một sự đánh đổi: mô hình phức tạp hơn thường có độ chệch nhỏ hơn nhưng phương sai lớn hơn. Vì vậy sai số kiểm định thường nhỏ nhất ở một mức phức tạp trung gian~\cite[mục 7.2]{hastie2009elements}.
+
+Sai số huấn luyện thường thấp hơn sai số trên dữ liệu mới~\cite[mục 7.4]{hastie2009elements}, nên dữ liệu được chia làm ba phần~\cite[mục 7.2]{hastie2009elements}. Tập huấn luyện dùng để học tham số. Tập kiểm định, hoặc kiểm định chéo trên tập huấn luyện, dùng để so sánh và chọn mô hình. Tập kiểm tra chỉ dùng một lần ở cuối để ước lượng sai số trên dữ liệu mới.
+
+\subsection{Quy trình xây dựng mô hình học máy}
+Đề tài đi theo quy trình gồm sáu bước. Bước một phát biểu bài toán: đầu vào, đầu ra, đơn vị mẫu và chỉ số đánh giá. Bước hai khảo sát dữ liệu để hiểu phân bố, quan hệ giữa các biến và tính mùa vụ. Bước ba đánh giá chất lượng dữ liệu và xử lý các vấn đề tìm được. Bước bốn xây dựng đặc trưng. Bước năm huấn luyện và đánh giá các mô hình ban đầu bằng kiểm định chéo. Bước sáu phân tích hạn chế, cải tiến, chọn mô hình cuối và đánh giá một lần trên tập kiểm tra.
+
+Hai bước đầu và bước ba quyết định chất lượng của các bước sau. Một lỗi ở bước chia dữ liệu, chẳng hạn để thông tin tương lai lọt vào đặc trưng, làm mọi kết quả đánh giá phía sau mất giá trị (Mục~\ref{sec:leakage_theory}).
+
+\section{Dữ liệu và tiền xử lý}
+\label{sec:data_theory}
+
+\subsection{Dữ liệu thiếu}
+Rubin chia dữ liệu thiếu thành ba loại theo cơ chế gây thiếu~\cite[mục 1.2]{vanbuuren2018flexible}. Thiếu hoàn toàn ngẫu nhiên (Missing Completely At Random -- MCAR) khi mọi quan sát có cùng xác suất bị thiếu, tức nguyên nhân thiếu không liên quan đến dữ liệu. Thiếu ngẫu nhiên (Missing At Random -- MAR) khi xác suất thiếu chỉ như nhau trong từng nhóm xác định bởi dữ liệu quan sát được. Thiếu không ngẫu nhiên (Missing Not At Random -- MNAR) khi không thuộc hai trường hợp trên.
+
+Cơ chế thiếu quyết định cách xử lý. Nếu dữ liệu thiếu kiểu MCAR, xóa các mẫu thiếu cho ước lượng không chệch; nếu không, cách này có thể gây chệch nặng~\cite[mục 1.3.1]{vanbuuren2018flexible}. Điền khuyết bằng trung bình giữ được số mẫu nhưng làm phương sai của biến bị ước lượng thấp~\cite[mục 1.3.3]{vanbuuren2018flexible}. Nội suy theo thời gian chỉ hợp lý khi khoảng thiếu ngắn so với tốc độ biến động của chuỗi; với khoảng thiếu kéo dài nhiều ngày, giá trị nội suy là dữ liệu giả.
+
+\subsection{Ngoại lai}
+Ngoại lai là quan sát khác biệt rõ rệt so với phần lớn dữ liệu. Một quy tắc phổ biến dựa trên biểu đồ hộp: với $Q_1$, $Q_3$ là tứ phân vị thứ nhất và thứ ba và $\mathrm{IQR} = Q_3 - Q_1$, các giá trị nằm ngoài khoảng $[Q_1 - 1{,}5\,\mathrm{IQR};\ Q_3 + 1{,}5\,\mathrm{IQR}]$ được đánh dấu.
+
+Quy tắc này chỉ dùng để phát hiện. Giá trị bị đánh dấu có thể là lỗi đo, cũng có thể là hiện tượng thật. Với dữ liệu điện năng lệch phải, nhiều giờ vượt râu trên chính là các giờ cao điểm cần dự báo, nên quyết định giữ hay bỏ phải dựa trên kiểm tra tính hợp lý vật lý.
+
+\subsection{Tương quan}
+Hệ số tương quan Pearson đo mức quan hệ tuyến tính giữa hai biến $u$ và $v$:
+\begin{equation}
+    r_{uv} = \frac{\sum_{i}(u_i - \bar{u})(v_i - \bar{v})}{\sqrt{\sum_{i}(u_i - \bar{u})^2}\,\sqrt{\sum_{i}(v_i - \bar{v})^2}} .
+    \label{eq:pearson}
+\end{equation}
+Hệ số Spearman là hệ số Pearson tính trên thứ hạng của dữ liệu, nên đo quan hệ đơn điệu và ít nhạy với ngoại lai. Hai hệ số chỉ đo quan hệ giữa từng cặp biến. Một biến có quan hệ không đơn điệu với đầu ra, như giờ trong ngày với điện năng, có thể có hệ số tương quan nhỏ dù rất có ích cho dự báo.
+
+\subsection{Mã hóa và chuẩn hóa}
+Biến phân loại như giờ trong ngày được mã hóa one-hot: mỗi giá trị trở thành một cột nhị phân. Cách này cần cho mô hình tuyến tính, vì giá trị số của giờ không có thứ tự ý nghĩa với điện năng. Mô hình cây có thể dùng trực tiếp giá trị số, vì cây tách được một biến thành nhiều khoảng.
+
+Chuẩn hóa z-score đưa mỗi đặc trưng số về trung bình 0 và độ lệch chuẩn 1:
+\begin{equation}
+    z = \frac{x - \mu}{s},
+    \label{eq:zscore}
+\end{equation}
+với $\mu$ và $s$ là trung bình và độ lệch chuẩn của đặc trưng. Bước này cần cho các mô hình có số hạng phạt phụ thuộc thang đo như Ridge~\cite[mục 3.4]{hastie2009elements}. Giá trị $\mu$, $s$ và giá trị dùng để điền khuyết đều là tham số học từ dữ liệu, nên chỉ được ước lượng trên phần huấn luyện.
 
 \section{Dự báo chuỗi thời gian bằng hồi quy có giám sát}
 \label{sec:ts_theory}
 
 \subsection{Chuỗi thời gian và các thành phần}
-Chuỗi thời gian là dãy quan sát $\{y_t\}$ được ghi theo thứ tự thời gian, thường cách đều nhau. Hyndman và Athanasopoulos~\cite[mục 2.3]{hyndman2021fpp3} phân biệt ba dạng biến động: xu hướng (tăng hoặc giảm dài hạn), mùa vụ (mẫu lặp lại với chu kỳ cố định và biết trước) và chu kỳ (dao động không có tần số cố định); một chuỗi có thể có nhiều mùa vụ cùng lúc. Khác với dữ liệu dạng bảng thông thường, các quan sát của chuỗi thời gian phụ thuộc lẫn nhau (tự tương quan), nên không được xáo trộn dữ liệu khi chia tập và mọi thông tin dùng để dự báo phải có sẵn tại thời điểm dự báo.
+Chuỗi thời gian là dãy quan sát $\{y_t\}$ ghi theo thứ tự thời gian, thường cách đều nhau. Chuỗi có thể có xu hướng, mùa vụ với chu kỳ cố định và dao động chu kỳ không cố định; một chuỗi có thể có nhiều mùa vụ cùng lúc~\cite[mục 2.3]{hyndman2021fpp3}. Điện năng theo giờ của một hộ có ít nhất ba mùa vụ: theo ngày, theo tuần và theo năm.
+
+Các quan sát của chuỗi phụ thuộc lẫn nhau. Mức phụ thuộc giữa $y_t$ và $y_{t-k}$ được đo bằng hệ số tự tương quan ở độ trễ $k$~\cite[mục 2.8]{hyndman2021fpp3}:
+\begin{equation}
+    r_k = \frac{\sum_{t=k+1}^{T} (y_t - \bar{y})(y_{t-k} - \bar{y})}{\sum_{t=1}^{T} (y_t - \bar{y})^2} .
+    \label{eq:acf}
+\end{equation}
+Đồ thị $r_k$ theo $k$ là hàm tự tương quan (Autocorrelation Function -- ACF). Chuỗi có mùa vụ chu kỳ $m$ cho $r_k$ cao ở $k = m, 2m, \dots$ Hàm tự tương quan vì vậy cho biết những độ trễ nào nên dùng làm đặc trưng.
+
+Do tính phụ thuộc này, khi chia tập không được xáo trộn dữ liệu, và mọi thông tin dùng để dự báo phải có sẵn tại thời điểm dự báo.
 
 \subsection{Chuyển bài toán dự báo về hồi quy}
-Để dùng các mô hình hồi quy thông thường, chuỗi $\{y_t\}$ được chuyển thành bảng có giám sát: mỗi dòng ứng với một thời điểm gốc $t$, đầu vào là các đặc trưng chỉ dùng thông tin đến $t$, đầu ra là $y_{t+h}$ với $h$ là tầm dự báo. Đề tài dùng ba nhóm đặc trưng:
+Chuỗi $\{y_t\}$ được chuyển thành bảng có giám sát. Mỗi dòng ứng với một thời điểm gốc $t$. Đầu vào là các đặc trưng chỉ dùng thông tin đến $t$, đầu ra là $y_{t+h}$ với $h$ là tầm dự báo. Đề tài dùng năm nhóm đặc trưng:
 \begin{itemize}
-    \item Đặc trưng trễ (lag): các giá trị quá khứ $y_{t-k}$, đặc biệt các độ trễ ứng với chu kỳ ngày và tuần.
-    \item Đặc trưng cửa sổ trượt (rolling window): thống kê trên $w$ giờ gần nhất kết thúc tại $t$, ví dụ trung bình $\bar{y}^{(w)}_t = \frac{1}{w}\sum_{j=0}^{w-1} y_{t-j}$; cửa sổ không được chứa giá trị sau $t$.
-    \item Đặc trưng lịch: giờ trong ngày, ngày trong tuần, tháng của thời điểm mục tiêu $t+h$; các giá trị này biết trước nên được phép dùng.
+    \item Đặc trưng trễ: các giá trị quá khứ $y_{t-k}$, đặc biệt ở các độ trễ có tự tương quan cao.
+    \item Giá trị cùng giờ của mục tiêu ở chu kỳ trước: $y_{t+h-24}$ và $y_{t+h-168}$, với điều kiện $h \le 24$ để các giá trị này đã biết tại $t$.
+    \item Đặc trưng cửa sổ trượt: thống kê trên $w$ giờ gần nhất kết thúc tại $t$, chẳng hạn trung bình $\bar{y}^{(w)}_t = \frac{1}{w}\sum_{j=0}^{w-1} y_{t-j}$.
+    \item Đặc trưng lịch: giờ, thứ, tháng của thời điểm mục tiêu $t+h$. Các giá trị này biết trước nên được phép dùng.
+    \item Thông tin ngoài chuỗi: giá trị quá khứ của các chuỗi liên quan và các biến biết trước như lịch ngày lễ.
 \end{itemize}
-Khi cần dự báo nhiều tầm $h$, đề tài dùng chiến lược trực tiếp (Direct): huấn luyện một mô hình riêng cho mỗi $h$. Ben Taieb và cộng sự~\cite{bentaieb2012review} so sánh các chiến lược dự báo nhiều bước; chiến lược trực tiếp không bị cộng dồn sai số qua các bước như chiến lược đệ quy, đổi lại phải huấn luyện nhiều mô hình.
+
+\subsection{Chiến lược dự báo nhiều bước}
+Ben Taieb và cộng sự~\cite{bentaieb2012review} tổng hợp năm chiến lược dự báo nhiều bước. Đề tài xét hai trong số đó. Chiến lược đệ quy (Recursive) học một mô hình dự báo một bước $\hat{y}_{t+1} = f(y_t, y_{t-1}, \dots)$, rồi dùng chính dự báo làm đầu vào cho bước tiếp theo:
+\begin{equation}
+    \hat{y}_{t+2} = f(\hat{y}_{t+1}, y_t, \dots), \quad \dots, \quad \hat{y}_{t+h} = f(\hat{y}_{t+h-1}, \hat{y}_{t+h-2}, \dots).
+    \label{eq:recursive}
+\end{equation}
+Chiến lược trực tiếp (Direct) học một mô hình riêng cho mỗi tầm:
+\begin{equation}
+    \hat{y}_{t+h} = f_h(y_t, y_{t-1}, \dots), \quad h \in \mathcal{H}.
+    \label{eq:direct}
+\end{equation}
+Chiến lược đệ quy chỉ cần một mô hình nhưng cộng dồn sai số qua các bước. Chiến lược trực tiếp không cộng dồn sai số, đổi lại phải huấn luyện $|\mathcal{H}|$ mô hình và các mô hình không biết nhau~\cite{bentaieb2012review}. Đề tài chỉ cần bốn tầm $\mathcal{H} = \{1, 6, 12, 24\}$, nên chọn chiến lược trực tiếp.
 
 \subsection{Mô hình cơ sở}
-Mô hình cơ sở là mốc tối thiểu mà một mô hình học máy phải vượt qua. Theo Hyndman và Athanasopoulos~\cite[mục 5.2]{hyndman2021fpp3}, phương pháp naive lấy giá trị quan sát cuối cùng làm dự báo, còn seasonal naive lấy giá trị gần nhất của cùng mùa. Với chuỗi theo giờ có chu kỳ ngày (24 giờ) và tuần (168 giờ):
+Mô hình cơ sở là mốc tối thiểu mà mô hình học máy phải vượt qua. Phương pháp naive lấy giá trị quan sát cuối cùng làm dự báo, còn seasonal naive lấy giá trị gần nhất của cùng mùa~\cite[mục 5.2]{hyndman2021fpp3}. Với chuỗi theo giờ có chu kỳ ngày và tuần:
 \begin{equation}
     \hat{y}^{\text{Naive}}_{t+h} = y_t, \qquad
     \hat{y}^{\text{SNaive}(m)}_{t+h} = y_{t+h-m}, \quad m \in \{24, 168\},\ h \le m.
     \label{eq:baselines}
 \end{equation}
-Ngoài ra, mô hình dự báo bằng trung bình nhãn của tập huấn luyện cho biết mức sai số khi không dùng thông tin thời gian.
+Mô hình Mean dự báo bằng trung bình nhãn của tập huấn luyện. Bốn mô hình ứng với bốn giả thuyết về chuỗi: không có cấu trúc thời gian, quán tính ngắn hạn, chu kỳ ngày và chu kỳ tuần. Mô hình học máy chỉ có giá trị khi vượt mô hình cơ sở tốt nhất ở từng tầm dự báo.
 
-\section{Các mô hình học máy sử dụng}
+\section{Các mô hình học máy}
 \label{sec:models_theory}
 
-\subsection{Hồi quy tuyến tính}
-Hồi quy tuyến tính (Linear Regression) giả định đầu ra là tổ hợp tuyến tính của các đặc trưng, $\hat{y} = w_0 + \mathbf{w}^{\top}\mathbf{x}$. Phương pháp bình phương tối thiểu chọn trọng số làm nhỏ tổng bình phương sai số~\cite{hastie2009elements}:
+\subsection{Hồi quy tuyến tính và Ridge}
+Hồi quy tuyến tính giả định $\hat{y} = w_0 + \mathbf{w}^{\top}\mathbf{x}$ và chọn trọng số bằng bình phương tối thiểu~\cite[mục 3.2]{hastie2009elements}:
 \begin{equation}
     \hat{\mathbf{w}} = \argmin_{\mathbf{w}} \sum_{i=1}^{N} \big(y_i - w_0 - \mathbf{w}^{\top}\mathbf{x}_i\big)^2 .
     \label{eq:ols}
 \end{equation}
-Mô hình huấn luyện nhanh, không có siêu tham số cần chọn và dễ diễn giải qua hệ số. Hạn chế là chỉ biểu diễn quan hệ tuyến tính, nên các biến lịch có quan hệ phi tuyến với đầu ra (giờ trong ngày) cần được mã hóa one-hot; khi các đặc trưng tương quan mạnh với nhau (đa cộng tuyến), hệ số kém ổn định.
+Gộp hệ số chặn vào $\mathbf{w}$ và gọi $\mathbf{X}$ là ma trận đặc trưng có thêm cột hằng số 1, bài toán có lời giải đóng $\hat{\mathbf{w}} = (\mathbf{X}^{\top}\mathbf{X})^{-1}\mathbf{X}^{\top}\mathbf{y}$ khi $\mathbf{X}^{\top}\mathbf{X}$ khả nghịch. Mô hình vì vậy huấn luyện gần như tức thời và không có siêu tham số.
 
-Hồi quy Ridge~\cite{hoerl1970ridge} khắc phục điểm sau bằng cách thêm thành phần phạt L2 vào~\eqref{eq:ols}:
+Mỗi hệ số cho biết dự báo thay đổi bao nhiêu khi một đặc trưng tăng một đơn vị và các đặc trưng khác giữ nguyên, nên mô hình dễ diễn giải. Hạn chế là mô hình chỉ cộng các tác động riêng lẻ. Tương tác giữa hai biến, chẳng hạn giờ trong ngày và tháng, chỉ được biểu diễn nếu được thêm tường minh thành đặc trưng.
+
+Khi các đặc trưng tương quan mạnh với nhau, $\mathbf{X}^{\top}\mathbf{X}$ gần suy biến và hệ số kém ổn định. Hồi quy Ridge thêm số hạng phạt L2~\cite[mục 3.4]{hastie2009elements}:
 \begin{equation}
     \hat{\mathbf{w}}_{\text{Ridge}} = \argmin_{\mathbf{w}} \sum_{i=1}^{N} \big(y_i - w_0 - \mathbf{w}^{\top}\mathbf{x}_i\big)^2 + \alpha \lVert\mathbf{w}\rVert_2^2 .
     \label{eq:ridge}
 \end{equation}
-Siêu tham số $\alpha \ge 0$ điều khiển mức co hệ số về 0: $\alpha = 0$ trở lại bình phương tối thiểu, $\alpha$ lớn làm hệ số nhỏ và ổn định hơn nhưng tăng độ chệch~\cite[mục 3.4]{hastie2009elements}. Vì thành phần phạt phụ thuộc thang đo, các đặc trưng cần được chuẩn hóa trước.
+Với Ridge, hệ số chặn không bị phạt. Khi các đặc trưng đã được chuẩn hóa, hệ số chặn được ước lượng bằng $\bar{y}$; gọi $\mathbf{X}$ là ma trận đặc trưng không có cột hằng số 1, lời giải là $\hat{\mathbf{w}}_{\text{Ridge}} = (\mathbf{X}^{\top}\mathbf{X} + \alpha\mathbf{I})^{-1}\mathbf{X}^{\top}\mathbf{y}$~\cite[mục 3.4]{hastie2009elements}. Số hạng $\alpha\mathbf{I}$ làm ma trận luôn khả nghịch. Hệ số $\alpha$ lớn làm trọng số nhỏ và ổn định hơn, tức giảm phương sai, nhưng tăng độ chệch; $\alpha = 0$ trở về~\eqref{eq:ols}. Ridge vì vậy chỉ giúp khi sai số chủ yếu do phương sai.
 
 \subsection{Cây quyết định hồi quy}
-Cây quyết định theo thuật toán CART~\cite{breiman1984classification} chia không gian đặc trưng một cách đệ quy: tại mỗi nút, chọn đặc trưng $x_j$ và ngưỡng $s$ để tách dữ liệu thành $\{x_j \le s\}$ và $\{x_j > s\}$ sao cho tổng bình phương sai số trong hai nhánh con nhỏ nhất. Giá trị dự báo tại một lá là trung bình nhãn của các mẫu thuộc lá. Cây học được quan hệ phi tuyến và tương tác giữa các đặc trưng, không cần chuẩn hóa dữ liệu, nhưng một cây sâu có phương sai lớn và dễ quá khớp.
+Cây quyết định CART chia không gian đặc trưng thành các vùng hình hộp $R_1, \dots, R_M$ và dự báo bằng một hằng số trên mỗi vùng. Cây được xây bằng cách tách nhị phân đệ quy. Tại mỗi nút, cây chọn đặc trưng $x_j$ và ngưỡng $s$ để tách dữ liệu thành $R_1(j,s) = \{\mathbf{x} \mid x_j \le s\}$ và $R_2(j,s) = \{\mathbf{x} \mid x_j > s\}$ sao cho tổng bình phương sai số nhỏ nhất~\cite[mục 9.2]{hastie2009elements}:
+\begin{equation}
+    \min_{j,\,s} \Big[ \sum_{\mathbf{x}_i \in R_1(j,s)} (y_i - \bar{y}_{R_1})^2 + \sum_{\mathbf{x}_i \in R_2(j,s)} (y_i - \bar{y}_{R_2})^2 \Big],
+    \label{eq:cart}
+\end{equation}
+trong đó $\bar{y}_{R}$ là trung bình nhãn trong vùng $R$. Dự báo tại một lá là trung bình nhãn của các mẫu thuộc lá.
 
-\subsection{Rừng ngẫu nhiên}
-Random Forest~\cite{breiman2001random} là tập hợp $B$ cây quyết định, mỗi cây học trên một mẫu bootstrap (lấy mẫu có hoàn lại) của tập huấn luyện và tại mỗi lần tách chỉ xét một tập con ngẫu nhiên các đặc trưng. Dự báo là trung bình của các cây:
+Quá trình tách dừng khi chạm điều kiện như độ sâu tối đa hay số mẫu tối thiểu ở lá. Hai siêu tham số này điều khiển độ phức tạp của cây. Cây sâu, ít mẫu ở lá khớp sát dữ liệu huấn luyện nên có phương sai lớn. Cây nông dự báo trơn hơn nhưng có độ chệch lớn hơn.
+
+Cây có ba ưu điểm với dữ liệu của đề tài. Cây tự học quan hệ phi tuyến, vì mỗi lần tách là một bước nhảy. Cây tự học tương tác, vì một nhánh tách theo giờ có thể tiếp tục tách theo tháng. Cây không cần chuẩn hóa, vì điểm tách chỉ phụ thuộc thứ tự của giá trị.
+
+\subsection{Random Forest}
+Random Forest~\cite{breiman2001random} gồm $B$ cây hồi quy. Mỗi cây học trên một mẫu bootstrap, tức $N$ mẫu lấy có hoàn lại từ tập huấn luyện. Tại mỗi lần tách, cây chỉ xét một tập con ngẫu nhiên gồm $m_{\text{try}} \le p$ đặc trưng. Dự báo là trung bình của các cây:
 \begin{equation}
     \hat{f}_{\text{RF}}(\mathbf{x}) = \frac{1}{B}\sum_{b=1}^{B} T_b(\mathbf{x}).
     \label{eq:rf}
 \end{equation}
-Lấy trung bình nhiều cây ít tương quan với nhau làm giảm phương sai so với một cây. Các siêu tham số chính là số cây, số mẫu tối thiểu ở lá và tỷ lệ đặc trưng xét ở mỗi lần tách.
 
-\subsection{Gradient Boosting và XGBoost}
-Khác với Random Forest xây các cây độc lập, boosting xây các cây tuần tự, mỗi cây mới sửa lỗi của mô hình hiện tại. Trong Gradient Boosting~\cite{friedman2001greedy}, cây $h_m$ ở bước $m$ được khớp với gradient âm của hàm mất mát (với mất mát bình phương, đó là phần dư) rồi được cộng vào mô hình với tốc độ học $\nu$:
+Lý do lấy trung bình giảm sai số nằm ở phương sai. Nếu mỗi cây có phương sai $\sigma^2$ và hai cây bất kỳ có hệ số tương quan $\rho$, phương sai của trung bình $B$ cây là~\cite[mục 15.2]{hastie2009elements}:
+\begin{equation}
+    \rho\,\sigma^2 + \frac{1 - \rho}{B}\,\sigma^2 .
+    \label{eq:rf_var}
+\end{equation}
+Khi $B$ tăng, số hạng thứ hai về 0 nhưng số hạng thứ nhất còn lại. Bootstrap và chọn ngẫu nhiên đặc trưng làm các cây khác nhau, tức giảm $\rho$. Độ chệch của rừng bằng độ chệch của một cây trong rừng~\cite[mục 15.4.2]{hastie2009elements}, nên các cây thường được để sâu.
+
+Ba siêu tham số chính có vai trò rõ ràng. Số cây càng lớn thì trung bình càng ổn định, nhưng lợi ích giảm dần khi số cây đã lớn. Số mẫu tối thiểu ở lá điều khiển độ sâu và độ trơn của từng cây. Tỉ lệ đặc trưng xét ở mỗi lần tách điều khiển $\rho$: tỉ lệ nhỏ làm các cây ít tương quan hơn nhưng mỗi cây yếu hơn.
+
+\subsection{Gradient Boosting}
+Random Forest xây các cây độc lập rồi lấy trung bình. Boosting xây các cây tuần tự, cây sau sửa lỗi của mô hình hiện tại. Gradient Boosting~\cite{friedman2001greedy} xem việc học là tối ưu hàm mất mát trong không gian hàm. Thuật toán bắt đầu từ một hằng số $F_0$, rồi lặp $M$ bước:
+\begin{enumerate}
+    \item Tính gradient âm của hàm mất mát tại dự báo hiện tại, $r_{im} = -\big[\partial L(y_i, F(\mathbf{x}_i)) / \partial F(\mathbf{x}_i)\big]_{F = F_{m-1}}$. Với mất mát bình phương, $r_{im}$ tỉ lệ với phần dư $y_i - F_{m-1}(\mathbf{x}_i)$.
+    \item Khớp một cây hồi quy $h_m$ với các cặp $(\mathbf{x}_i, r_{im})$.
+    \item Cập nhật mô hình với tốc độ học $\nu \in (0, 1]$:
+\end{enumerate}
 \begin{equation}
     F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \nu\, h_m(\mathbf{x}).
     \label{eq:gb}
 \end{equation}
-XGBoost~\cite{chen2016xgboost} là một cài đặt hiệu quả của cây tăng cường gradient với hàm mục tiêu có điều chuẩn cho từng cây:
+
+Mỗi cây chỉ là một bước hiệu chỉnh nhỏ, nên các cây của boosting thường nông~\cite[mục 10.11]{hastie2009elements}. Tốc độ học nhỏ làm mỗi bước nhỏ hơn. Mô hình khi đó cần nhiều cây hơn nhưng thường tổng quát hóa tốt hơn~\cite[mục 10.12]{hastie2009elements}. Số cây và tốc độ học vì vậy phải chọn cùng nhau. Lấy mẫu con ngẫu nhiên các dòng cho mỗi cây là một cách điều chuẩn khác~\cite[mục 10.12.2]{hastie2009elements}.
+
+\subsection{XGBoost}
+XGBoost~\cite{chen2016xgboost} là một cài đặt của cây tăng cường gradient với hàm mục tiêu có điều chuẩn cho từng cây:
 \begin{equation}
     \mathcal{L} = \sum_{i} l(y_i, \hat{y}_i) + \sum_{k} \Omega(f_k), \qquad \Omega(f) = \gamma T + \tfrac{1}{2}\lambda \lVert \mathbf{w} \rVert^2,
     \label{eq:xgb}
 \end{equation}
-trong đó $T$ là số lá và $\mathbf{w}$ là giá trị các lá. XGBoost dùng xấp xỉ bậc hai của hàm mất mát khi tối ưu và xử lý trực tiếp giá trị thiếu khi tìm điểm tách~\cite{chen2016xgboost}. Các siêu tham số chính là số cây, tốc độ học, độ sâu cây và tỷ lệ lấy mẫu theo dòng và theo cột.
+với $T$ là số lá và $\mathbf{w}$ là giá trị các lá của cây $f$. Ở bước $m$, XGBoost xấp xỉ hàm mất mát bằng khai triển Taylor bậc hai quanh dự báo hiện tại, với $g_i$ và $h_i$ là đạo hàm bậc một và bậc hai của $l$ theo $\hat{y}_i$.
+
+Gọi $G_j$ và $H_j$ là tổng $g_i$ và $h_i$ của các mẫu rơi vào lá $j$. Với cấu trúc cây cố định, giá trị tối ưu của lá và mức giảm mục tiêu khi tách một lá thành hai nhánh trái ($L$) và phải ($R$) là~\cite{chen2016xgboost}:
+\begin{equation}
+    w_j^{*} = -\frac{G_j}{H_j + \lambda}, \qquad
+    \mathrm{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma .
+    \label{eq:xgb_gain}
+\end{equation}
+Công thức cho thấy vai trò của điều chuẩn. Hệ số $\lambda$ co giá trị lá về 0. Hệ số $\gamma$ là mức giảm tối thiểu để một lần tách được chấp nhận. Thư viện XGBoost còn có siêu tham số tổng trọng số tối thiểu ở lá, dùng để chặn các lá có $H_j$ quá nhỏ; với mất mát bình phương, $h_i = 1$ nên đại lượng này chính là số mẫu ở lá.
+
+XGBoost có thêm hai đặc điểm hữu ích cho đề tài. Thứ nhất, khi tìm điểm tách, thuật toán học một hướng đi mặc định cho các mẫu thiếu giá trị ở mỗi nút~\cite{chen2016xgboost}. Nhờ vậy, dữ liệu có giá trị thiếu được dùng trực tiếp mà không cần điền khuyết. Thứ hai, ngoài tốc độ học, XGBoost hỗ trợ lấy mẫu con theo dòng và theo cột để giảm quá khớp~\cite{chen2016xgboost}. Trên các bộ dữ liệu dạng bảng cỡ vừa, khoảng 10 nghìn mẫu, các mô hình cây như XGBoost và Random Forest thường tốt hơn mạng nơ-ron sâu~\cite{grinsztajn2022why}. Nghiên cứu này không xét dữ liệu chuỗi thời gian.
 
 \subsection{Tổ hợp mô hình}
-Tổ hợp mô hình (ensemble) kết hợp dự báo của nhiều mô hình thành một dự báo. Random Forest và Gradient Boosting đã là tổ hợp của nhiều cây; ở mức cao hơn, có thể tổ hợp các mô hình khác loại. Cách đơn giản nhất là lấy trung bình (Voting cho bài toán hồi quy):
+Random Forest và Gradient Boosting đã là tổ hợp của nhiều cây. Ở mức cao hơn, có thể tổ hợp các mô hình khác loại. Cách đơn giản nhất cho bài toán hồi quy là Voting, lấy trung bình dự báo của $M$ mô hình:
 \begin{equation}
     \hat{y}_{\text{Voting}} = \frac{1}{M}\sum_{m=1}^{M} \hat{y}^{(m)} .
     \label{eq:voting}
 \end{equation}
-Nếu các mô hình thành phần có sai số gần nhau nhưng không hoàn toàn tương quan, sai số của trung bình thường nhỏ hơn sai số của từng mô hình. Wang và cộng sự~\cite{wang2023forecast} tổng kết hơn 50 năm nghiên cứu về kết hợp dự báo: kết hợp được dùng rộng rãi để tăng độ chính xác và giảm rủi ro khi phải chọn một mô hình ``tốt nhất'' duy nhất, với các cách kết hợp từ trung bình đơn giản đến trọng số thay đổi theo thời gian. Đổi lại, tổ hợp tốn thời gian huấn luyện gấp nhiều lần và khó diễn giải hơn một mô hình đơn.
 
-\section{Tối ưu hóa mô hình}
-\label{sec:opt_theory}
+Lợi ích của tổ hợp phụ thuộc vào tương quan giữa sai số. Với hai mô hình có sai số $e_1$, $e_2$ cùng phương sai $\sigma^2$ và hệ số tương quan $\rho$, sai số của trung bình có phương sai $\tfrac{1}{2}(1 + \rho)\,\sigma^2$, tức~\eqref{eq:rf_var} với $B = 2$. Khi $\rho = 1$, trung bình không giảm được gì; khi $\rho$ nhỏ, phương sai giảm gần một nửa. Tổng quan của Wang và cộng sự~\cite{wang2023forecast} ghi nhận kết hợp dự báo thường cải thiện độ chính xác và giảm rủi ro khi phải chọn một mô hình duy nhất. Đổi lại, tổ hợp tốn thời gian huấn luyện hơn và khó diễn giải hơn mô hình đơn.
 
-\subsection{Tối ưu siêu tham số}
-Siêu tham số (số cây, độ sâu, tốc độ học, $\alpha$ của Ridge) không được học từ dữ liệu khi huấn luyện mà phải chọn trước. Tối ưu siêu tham số là tìm cấu hình $\boldsymbol{\lambda}$ trong không gian $\Lambda$ làm nhỏ sai số ước lượng bằng kiểm định chéo trên tập huấn luyện~\cite{bischl2023hyperparameter}:
-\begin{equation}
-    \boldsymbol{\lambda}^{*} = \argmin_{\boldsymbol{\lambda} \in \Lambda} \; \frac{1}{K}\sum_{k=1}^{K} \mathrm{MAE}\big(\hat{f}_{\boldsymbol{\lambda}}^{(-k)}, D_k\big),
-    \label{eq:hpo}
-\end{equation}
-trong đó $\hat{f}_{\boldsymbol{\lambda}}^{(-k)}$ là mô hình với cấu hình $\boldsymbol{\lambda}$ huấn luyện trên phần huấn luyện của fold $k$ và $D_k$ là phần kiểm định của fold đó. Tìm kiếm lưới (Grid Search) thử mọi tổ hợp của các giá trị cho trước; số tổ hợp tăng theo cấp số nhân với số siêu tham số. Tìm kiếm ngẫu nhiên (Random Search) lấy ngẫu nhiên một số cấu hình cố định từ không gian tìm kiếm. Bergstra và Bengio~\cite{bergstra2012random} chỉ ra rằng với cùng số lần thử, tìm kiếm ngẫu nhiên hiệu quả hơn tìm kiếm lưới, vì thường chỉ một vài siêu tham số thật sự ảnh hưởng đến kết quả và tìm kiếm ngẫu nhiên thử được nhiều giá trị khác nhau của chúng hơn. Bischl và cộng sự~\cite{bischl2023hyperparameter} tổng quan các phương pháp tối ưu siêu tham số (lưới, ngẫu nhiên, tối ưu Bayes và các phương pháp khác) cùng các khuyến nghị thực hành về đánh giá hiệu năng. Vì cấu hình được chọn theo chính điểm kiểm định chéo, điểm này lạc quan hơn sai số thật; do đó mô hình cuối cần được đánh giá trên một tập kiểm tra chưa tham gia vào bất kỳ lựa chọn nào~\cite{hastie2009elements}.
-
-\subsection{Đường cong học tập và đường cong kiểm định}
-Đường cong học tập (learning curve) biểu diễn sai số theo kích thước tập huấn luyện. Viering và Loog~\cite{viering2023shape} tổng quan các dạng đường cong học tập và cách dùng chúng để lựa chọn mô hình và dự đoán lợi ích của việc thêm dữ liệu. Cách đọc thông dụng: nếu sai số kiểm định còn giảm khi tăng dữ liệu, thêm dữ liệu còn có ích; nếu sai số huấn luyện và kiểm định cùng cao và gần nhau, mô hình chưa khớp; nếu khoảng cách giữa hai đường lớn và không thu hẹp, mô hình có phương sai lớn.
-
-Đường cong kiểm định (validation curve) biểu diễn sai số huấn luyện và sai số kiểm định theo một siêu tham số điều khiển độ phức tạp. Khi độ phức tạp tăng, sai số huấn luyện giảm đều; sai số kiểm định giảm rồi tăng trở lại khi mô hình bắt đầu quá khớp~\cite[mục 7.2]{hastie2009elements}. Giá trị cho sai số kiểm định nhỏ nhất là điểm cân bằng giữa độ chệch và phương sai. Đây là bằng chứng trực tiếp hơn so với khoảng cách giữa sai số trong mẫu và sai số kiểm định ở một cấu hình duy nhất.
-
-\subsection{Thiết kế đặc trưng bổ sung}
-Ngoài giá trị quá khứ của chính chuỗi cần dự báo, mô hình có thể dùng thêm thông tin khác có sẵn tại thời điểm dự báo: giá trị quá khứ của các chuỗi liên quan (ở đây là điện năng của từng nhóm công tơ phụ) và các biến biết trước như lịch ngày lễ. Điều kiện bắt buộc là mọi đặc trưng chỉ dùng dữ liệu đến thời điểm gốc $t$, hoặc là thông tin biết trước được về thời điểm mục tiêu; nếu không sẽ gây rò rỉ dữ liệu~\cite{kaufman2012leakage}. Tác động của mỗi nhóm đặc trưng mới được đo bằng thí nghiệm bỏ bớt (ablation): giữ nguyên mọi điều kiện khác và so sánh sai số kiểm định có và không có nhóm đặc trưng đó.
-
-\section{Đánh giá mô hình}
+\section{Đánh giá và tối ưu mô hình}
 \label{sec:eval_theory}
 
 \subsection{Chỉ số đánh giá}
-Với $e_i = y_i - \hat{y}_i$ trên $N$ mẫu đánh giá:
+Với $e_i = y_i - \hat{y}_i$ trên $N$ mẫu:
 \begin{equation}
     \mathrm{MAE} = \frac{1}{N}\sum_{i}|e_i|, \qquad
     \mathrm{RMSE} = \sqrt{\frac{1}{N}\sum_{i} e_i^2}, \qquad
     \mathrm{MAPE} = \frac{100\%}{N}\sum_{i}\left|\frac{e_i}{y_i}\right|.
     \label{eq:metrics}
 \end{equation}
-MAE và RMSE có cùng đơn vị với dữ liệu (kWh) nên dễ diễn giải. Mô hình tối ưu MAE cho dự báo hướng về trung vị, còn RMSE phạt nặng các sai số lớn~\cite[mục 5.8]{hyndman2021fpp3}. MAPE không phụ thuộc đơn vị nhưng không xác định khi $y_i = 0$ và rất lớn khi $y_i$ gần 0~\cite{hyndman2021fpp3,hyndman2006another}.
 
-\subsection{Kiểm định chéo theo thời gian và rò rỉ dữ liệu}
-Rò rỉ dữ liệu là khi thông tin không có sẵn tại thời điểm dự báo lọt vào quá trình huấn luyện, làm kết quả đánh giá lạc quan hơn thực tế~\cite{kaufman2012leakage}. Tài liệu scikit-learn nêu nguyên tắc không khớp (fit) các bước tiền xử lý trên dữ liệu kiểm tra: tham số của các bước tiền xử lý (giá trị điền khuyết, trung bình và độ lệch chuẩn khi chuẩn hóa) phải được học trên tập huấn luyện, và việc tổ chức các bước thành một Pipeline giúp bảo đảm điều đó~\cite{sklearn2026pitfalls}.
+Sai số tuyệt đối trung bình (Mean Absolute Error -- MAE) và căn bậc hai sai số bình phương trung bình (Root Mean Squared Error -- RMSE) có cùng đơn vị với dữ liệu. RMSE bình phương sai số trước khi lấy trung bình nên phạt nặng các sai số lớn; luôn có $\mathrm{RMSE} \ge \mathrm{MAE}$, và khoảng cách giữa hai chỉ số lớn khi sai số tập trung ở một số ít mẫu. Cực tiểu hóa MAE cho dự báo hướng về trung vị, còn cực tiểu hóa RMSE cho dự báo hướng về trung bình~\cite[mục 5.8]{hyndman2021fpp3}.
 
-Với chuỗi thời gian, chia ngẫu nhiên kiểu K-Fold có thể dẫn đến học từ tương lai để dự báo quá khứ. Phương pháp TimeSeriesSplit~\cite{sklearn2026tss} tạo các cặp huấn luyện -- kiểm định trong đó phần huấn luyện luôn đứng trước và mở rộng dần qua các fold; một khoảng đệm (gap) bỏ bớt một số mẫu giữa hai phần. Cách làm này tương ứng với đánh giá theo ``gốc dự báo trượt'' (rolling forecasting origin)~\cite[mục 5.10]{hyndman2021fpp3}. Bergmeir và cộng sự~\cite{bergmeir2012use,bergmeir2018note} phân tích tính hợp lệ của kiểm định chéo cho chuỗi thời gian. Cerqueira và cộng sự~\cite{cerqueira2020evaluating} so sánh thực nghiệm các cách ước lượng sai số trên 62 chuỗi thực tế và thấy rằng với chuỗi không dừng, các phương pháp giữ thứ tự thời gian cho ước lượng chính xác nhất. Hewamalage và cộng sự~\cite{hewamalage2023forecast} tổng hợp các sai lầm thường gặp khi đánh giá mô hình dự báo, có thể làm một phương pháp kém trông như cạnh tranh được. Đề tài chọn phương án thận trọng là luôn giữ thứ tự thời gian.
+Sai số phần trăm tuyệt đối trung bình (Mean Absolute Percentage Error -- MAPE) không phụ thuộc đơn vị nên dễ so sánh giữa các chuỗi. Tuy nhiên MAPE không xác định khi $y_i = 0$ và rất lớn khi $y_i$ gần 0~\cite{hyndman2006another}. Với điện năng của một hộ, các giờ ban đêm có giá trị nhỏ, nên MAPE bị các giờ này chi phối.
 
-\subsection{Tầm quan trọng của đặc trưng}
-Tầm quan trọng hoán vị (permutation importance) đo mức tăng sai số khi hoán vị ngẫu nhiên giá trị của một đặc trưng trên dữ liệu đánh giá, qua đó phá vỡ quan hệ giữa đặc trưng đó và đầu ra. Breiman đề xuất cách đo tầm quan trọng của biến theo hướng này cho Random Forest~\cite{breiman2001random}; vì chỉ cần dự báo của mô hình trên dữ liệu đã hoán vị, cách đo này dùng được cho mọi mô hình. Khi các đặc trưng tương quan mạnh với nhau, chúng chia sẻ tầm quan trọng, nên giá trị của từng đặc trưng cần được đọc theo nhóm.
+\subsection{Rò rỉ dữ liệu}
+\label{sec:leakage_theory}
+Rò rỉ dữ liệu xảy ra khi thông tin không có tại thời điểm dự báo lọt vào quá trình huấn luyện, làm kết quả đánh giá đẹp hơn thực tế~\cite{sklearn2026pitfalls}. Với chuỗi thời gian, rò rỉ thường có ba dạng. Dạng thứ nhất là dùng đặc trưng đo cùng lúc với nhãn, hoặc tính từ dữ liệu sau thời điểm gốc. Dạng thứ hai là chia tập không theo thời gian, để mô hình học từ tương lai. Dạng thứ ba là học tham số tiền xử lý trên toàn bộ dữ liệu.
+
+Dạng thứ ba khó thấy nhất. Giá trị điền khuyết hay trung bình và độ lệch chuẩn khi chuẩn hóa phải được học chỉ trên phần huấn luyện. Gộp các bước tiền xử lý với mô hình thành một Pipeline bảo đảm điều đó, vì mỗi lần khớp Pipeline chỉ thấy dữ liệu được truyền vào~\cite{sklearn2026pitfalls}.
+
+\subsection{Kiểm định chéo theo thời gian}
+Kiểm định chéo $K$ fold chia tập huấn luyện thành $K$ phần, lần lượt dùng một phần để kiểm định và các phần còn lại để huấn luyện, rồi lấy trung bình sai số~\cite[mục 7.10]{hastie2009elements}. Với chuỗi thời gian, chia ngẫu nhiên kiểu này có thể dùng tương lai để dự báo quá khứ.
+
+TimeSeriesSplit~\cite{sklearn2026tss} giữ thứ tự thời gian. Ở fold $k$, phần kiểm định là một đoạn liên tiếp gồm $n_{\text{test}}$ mẫu, còn phần huấn luyện gồm mọi mẫu đứng trước đoạn đó. Phần huấn luyện mở rộng dần qua các fold. Có thể bỏ $g$ mẫu ở cuối phần huấn luyện, ngay trước phần kiểm định; đề tài dùng khoảng đệm (gap) này để giảm phụ thuộc do tự tương quan. Cách chia này dựa trên cùng ý tưởng với đánh giá theo gốc dự báo trượt~\cite[mục 5.10]{hyndman2021fpp3}.
+
+Cerqueira và cộng sự~\cite{cerqueira2020evaluating} so sánh các biến thể kiểm định chéo và các phương pháp out-of-sample trên 62 chuỗi thực tế. Với các chuỗi không dừng, các phương pháp out-of-sample giữ thứ tự thời gian, tốt nhất là Holdout và Rep-Holdout, cho ước lượng sai số chính xác nhất. TimeSeriesSplit cũng giữ thứ tự thời gian nhưng không phải phương pháp đứng đầu trong nghiên cứu này. Kết quả được báo cáo bằng trung bình và độ lệch chuẩn qua các fold. Độ lệch chuẩn cho biết chênh lệch giữa hai mô hình có lớn hơn biến động tự nhiên giữa các giai đoạn hay không.
+
+\subsection{Tối ưu siêu tham số}
+\label{sec:hpo_theory}
+Tối ưu siêu tham số tìm cấu hình $\boldsymbol{\lambda}$ trong không gian $\Lambda$ làm nhỏ sai số kiểm định chéo~\cite{bischl2023hyperparameter}:
+\begin{equation}
+    \boldsymbol{\lambda}^{*} = \argmin_{\boldsymbol{\lambda} \in \Lambda} \; \frac{1}{K}\sum_{k=1}^{K} \mathrm{MAE}\big(\hat{f}_{\boldsymbol{\lambda}}^{(-k)}, D_k\big),
+    \label{eq:hpo}
+\end{equation}
+trong đó $\hat{f}_{\boldsymbol{\lambda}}^{(-k)}$ được huấn luyện trên phần huấn luyện của fold $k$ và $D_k$ là phần kiểm định của fold đó.
+
+Tìm kiếm lưới thử mọi tổ hợp giá trị cho trước, nên số lần thử tăng theo cấp số nhân với số siêu tham số. Tìm kiếm ngẫu nhiên lấy ngẫu nhiên một số cấu hình cố định. Với cùng số lần thử, tìm kiếm ngẫu nhiên hiệu quả hơn tìm kiếm lưới, vì thường chỉ vài siêu tham số thật sự quan trọng và tìm kiếm ngẫu nhiên thử được nhiều giá trị khác nhau của chúng hơn~\cite{bergstra2012random}. Các phương pháp như tối ưu Bayes chọn cấu hình tiếp theo dựa trên kết quả đã có, phù hợp khi mỗi lần thử tốn kém~\cite{bischl2023hyperparameter}.
+
+Vì cấu hình được chọn theo chính điểm kiểm định chéo, điểm này lạc quan hơn sai số thật. Mô hình cuối vì vậy phải được đánh giá trên một tập kiểm tra chưa tham gia vào bất kỳ lựa chọn nào~\cite{bischl2023hyperparameter}.
+
+\subsection{Đường cong học tập và đường cong kiểm định}
+Đường cong học tập biểu diễn sai số trên dữ liệu mới theo kích thước tập huấn luyện~\cite{viering2023shape}. Khi chẩn đoán mô hình, sai số huấn luyện thường được vẽ cùng. Có ba cách đọc thường gặp. Nếu sai số kiểm định còn giảm, thêm dữ liệu còn có ích. Nếu sai số huấn luyện và kiểm định cùng cao và gần nhau, mô hình chưa khớp. Nếu khoảng cách giữa hai đường lớn và không thu hẹp, mô hình có phương sai lớn.
+
+Đường cong kiểm định biểu diễn hai loại sai số theo một siêu tham số điều khiển độ phức tạp. Khi độ phức tạp tăng, sai số huấn luyện giảm đều, còn sai số kiểm định giảm rồi tăng trở lại khi mô hình bắt đầu quá khớp~\cite[mục 7.2]{hastie2009elements}. Đây là bằng chứng về quá khớp trực tiếp hơn khoảng cách giữa sai số huấn luyện và sai số kiểm định ở một cấu hình duy nhất. Với mô hình cây, sai số trong mẫu thường rất thấp do lá chứa ít mẫu, nên khoảng cách đó một mình chưa đủ để kết luận.
+
+\subsection{Tầm quan trọng hoán vị}
+Tầm quan trọng hoán vị của đặc trưng $j$ là mức tăng sai số khi hoán vị ngẫu nhiên các giá trị của đặc trưng đó trên dữ liệu đánh giá:
+\begin{equation}
+    I_j = \frac{1}{R}\sum_{r=1}^{R} \mathrm{MAE}\big(\hat{f}, D^{(j,r)}\big) - \mathrm{MAE}\big(\hat{f}, D\big),
+    \label{eq:perm}
+\end{equation}
+với $D^{(j,r)}$ là dữ liệu đánh giá sau lần hoán vị thứ $r$ của cột $j$. Hoán vị phá quan hệ giữa đặc trưng và đầu ra nhưng giữ nguyên phân bố của đặc trưng. Breiman đề xuất cách đo này cho Random Forest, với phép hoán vị thực hiện trên các mẫu out-of-bag, tức các mẫu không nằm trong mẫu bootstrap của cây~\cite{breiman2001random}. Vì chỉ cần dự báo của mô hình, nó dùng được cho mọi mô hình.
+
+Các đặc trưng tương quan mạnh chia sẻ tầm quan trọng với nhau. Khi hoán vị một đặc trưng, mô hình vẫn lấy được thông tin từ đặc trưng tương quan với nó, nên tầm quan trọng của từng đặc trưng bị đánh giá thấp. Kết quả vì vậy cần được đọc theo nhóm.
+
+\subsection{Thí nghiệm ablation}
+Thí nghiệm ablation đo đóng góp của từng thay đổi bằng cách giữ nguyên mọi điều kiện khác. Mỗi bước chỉ thay đổi một yếu tố so với bước trước, chẳng hạn thêm một nhóm đặc trưng hay tối ưu siêu tham số. Mọi bước dùng cùng dữ liệu, cùng fold và cùng tập mẫu đánh giá, nên chênh lệch sai số giữa hai bước liền kề là đóng góp của yếu tố được thay đổi. Để tránh chọn theo kết quả, quy tắc chọn giữa các bước được chốt trước khi chạy.

@@ -58,7 +58,7 @@ def make_supervised(y: pd.Series, h: int) -> pd.DataFrame:
     return df
 
 
-# ------------------------------------------------------------------ cải tiến đặc trưng (Tuần 8)
+# ------------------------------------------------------------------ đặc trưng bổ sung
 SUBMETERS = ["sub1_kwh", "sub2_kwh", "sub3_kwh"]   # bếp, giặt là, bình nước nóng + điều hòa
 SUB_LAGS = [0, 1]
 # Không dùng other_kwh: other = energy - sub1 - sub2 - sub3 nên lag_0 đã chứa đủ thông tin,
@@ -106,7 +106,7 @@ def _move_to_end(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def make_features(hourly: pd.DataFrame, h: int, submeter=False, holiday=False) -> pd.DataFrame:
-    """Bảng có giám sát của Tuần 6, có thể thêm đặc trưng công tơ phụ và/hoặc ngày lễ."""
+    """Bảng có giám sát với bộ BASE, có thể thêm đặc trưng công tơ phụ và/hoặc ngày lễ."""
     df = make_supervised(hourly["energy_kwh"], h)
     if submeter:
         df = add_submeter_lags(df, hourly)

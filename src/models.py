@@ -4,7 +4,7 @@
 - Mỗi mô hình học máy là một Pipeline: mọi bước học tham số (điền khuyết, chuẩn hóa, one-hot)
   chỉ được fit trên phần huấn luyện của từng fold, nên không rò rỉ sang phần kiểm định.
 - Chiến lược Direct: mỗi tầm dự báo h huấn luyện một mô hình riêng.
-- Siêu tham số ở Tuần 6 được cố định trước (không dò tìm); tối ưu siêu tham số thuộc giai đoạn Tuần 8.
+- Cấu hình ban đầu được cố định trước (không dò tìm); tối ưu siêu tham số thực hiện ở notebook 04.
 """
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -19,7 +19,7 @@ from src.features import CATEGORICAL, LINEAR_EXCLUDE
 
 RANDOM_STATE = 42
 
-# Siêu tham số cố định cho Tuần 6 (giá trị phổ biến, không chọn theo kết quả kiểm định)
+# Cấu hình ban đầu (giá trị phổ biến, không chọn theo kết quả kiểm định)
 RF_PARAMS = dict(n_estimators=300, min_samples_leaf=5, max_features=0.5)
 XGB_PARAMS = dict(n_estimators=400, learning_rate=0.05, max_depth=6, min_child_weight=5,
                   subsample=0.8, colsample_bytree=0.8)
@@ -78,7 +78,7 @@ MODELS = {
 }
 
 
-# ------------------------------------------------------------------ mô hình bổ sung ở Tuần 8
+# ------------------------------------------------------------------ mô hình bổ sung (Ridge, Voting)
 def make_ridge(feature_cols: list[str], alpha=1.0) -> Pipeline:
     """Ridge: cùng tiền xử lý với hồi quy tuyến tính, thêm phạt L2 lên hệ số (alpha)."""
     pipe = make_linear(feature_cols)
