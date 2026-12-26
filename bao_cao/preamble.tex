@@ -14,11 +14,11 @@
 \addbibresource{references.bib}
 \setlength{\bibitemsep}{3pt}
 
-% Tiêu đề của mỗi tài liệu là liên kết ẩn tới DOI (nếu có) hoặc URL; DOI và URL không in ra
+% Tiêu đề của mỗi tài liệu là liên kết ẩn tới URL bản đọc miễn phí (nếu có) hoặc DOI; DOI và URL không in ra
 \newcommand*{\bibtitlelink}[1]{%
-  \iffieldundef{doi}
-    {\iffieldundef{url}{#1}{\href{\strfield{url}}{#1}}}
-    {\href{https://doi.org/\strfield{doi}}{#1}}}
+  \iffieldundef{url}
+    {\iffieldundef{doi}{#1}{\href{https://doi.org/\strfield{doi}}{#1}}}
+    {\href{\strfield{url}}{#1}}}
 \DeclareFieldFormat{title}{\mkbibemph{\bibtitlelink{#1}}}
 \DeclareFieldFormat
   [article,inbook,incollection,inproceedings,patent,thesis,unpublished,online,report]

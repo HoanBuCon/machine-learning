@@ -242,7 +242,7 @@ Bảng~\ref{tab:quality} tổng hợp kết quả kiểm tra chất lượng d�
     \label{fig:missing}
 \end{figure}
 
-Hình~\ref{fig:missing} cho thấy dữ liệu thiếu không rải rác từng phút mà tập trung thành các khối kéo dài nhiều ngày. Kiểu thiếu này không phù hợp với giả định MCAR~\cite{little2019statistical}. Nguyên nhân có thể là thiết bị ghi bị ngắt, nhưng dữ liệu không cho biết.
+Hình~\ref{fig:missing} cho thấy dữ liệu thiếu không rải rác từng phút mà tập trung thành các khối kéo dài nhiều ngày. Dữ liệu không cho biết nguyên nhân, nên không kiểm tra được cơ chế thiếu có phải MCAR hay không~\cite[mục 1.2]{vanbuuren2018flexible}. Nguyên nhân có thể là thiết bị ghi bị ngắt. Với các khối thiếu kéo dài nhiều ngày, nội suy không dùng được.
 
 \subsection{Phương án xử lý}
 Bảng~\ref{tab:treatment} nêu cách xử lý từng vấn đề và lý do lựa chọn.
@@ -350,7 +350,7 @@ Hồi quy tuyến tính là mô hình học máy đơn giản nhất. Nó khai t
 
 Random Forest là mô hình phi tuyến chuẩn để so sánh. Nó tự học tương tác giữa lịch và mức tiêu thụ gần đây, không cần chuẩn hóa và ít nhạy với siêu tham số.
 
-XGBoost được chọn vì hai lý do. Thuật toán tự xử lý giá trị thiếu, nên không cần điền khuyết các đặc trưng trễ sau khối mất dữ liệu~\cite{chen2016xgboost}. Các mô hình cây như XGBoost được ghi nhận là rất mạnh trên dữ liệu dạng bảng cỡ vừa, cùng bậc độ lớn với dữ liệu của nhóm~\cite{grinsztajn2022why}.
+XGBoost được chọn vì hai lý do. Thuật toán học cách xử lý giá trị thiếu ở mỗi nút~\cite{chen2016xgboost}, nên nhóm không cần điền khuyết các đặc trưng trễ sau khối mất dữ liệu. Các mô hình cây như XGBoost thường tốt hơn mạng nơ-ron sâu trên dữ liệu dạng bảng cỡ vừa~\cite{grinsztajn2022why}. Nghiên cứu đó không xét chuỗi thời gian, nên đây chỉ là căn cứ tham khảo.
 
 Bốn mô hình cơ sở Mean, Naive, SNaive24 và SNaive168~\eqref{eq:baselines} là mốc so sánh. Ridge và Voting chỉ được thêm ở bước cải tiến, để kiểm chứng hai giả thuyết rút ra từ phân tích hạn chế (Mục~\ref{sec:limitations}).
 

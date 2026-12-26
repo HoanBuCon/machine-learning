@@ -1,7 +1,8 @@
-% Tài liệu tham khảo. Mọi mục được đối chiếu lại ngày 09/12/2026:
+% Tài liệu tham khảo. Mọi mục được đối chiếu lại ngày 26/12/2026:
 %   - mục có DOI: DOI phân giải được và metadata khớp Crossref/DataCite;
-%   - mục không có DOI: URL chính thức mở được.
-% Trong danh sách tài liệu, tiêu đề mỗi mục là liên kết (ẩn) tới DOI hoặc URL.
+%   - trường url là bản đọc miễn phí hợp pháp (trang chính thức, bản của tác giả, arXiv
+%     hoặc bản lưu Wayback của trang tác giả); tiêu đề mỗi mục liên kết (ẩn) tới url,
+%     nếu không có url thì tới DOI.
 
 % ---------------------------------------------------------------- Dữ liệu
 @misc{hebrail2006uci,
@@ -34,7 +35,8 @@
   number  = {4},
   pages   = {679--688},
   year    = {2006},
-  doi     = {10.1016/j.ijforecast.2006.03.001}
+  doi     = {10.1016/j.ijforecast.2006.03.001},
+  url     = {https://robjhyndman.com/papers/mase.pdf}
 }
 
 @article{bentaieb2012review,
@@ -45,41 +47,21 @@
   number  = {8},
   pages   = {7067--7083},
   year    = {2012},
-  doi     = {10.1016/j.eswa.2012.01.039}
-}
-
-@article{kaufman2012leakage,
-  author  = {Kaufman, Shachar and Rosset, Saharon and Perlich, Claudia and Stitelman, Ori},
-  title   = {Leakage in data mining: Formulation, detection, and avoidance},
-  journal = {ACM Transactions on Knowledge Discovery from Data},
-  volume  = {6},
-  number  = {4},
-  pages   = {1--21},
-  year    = {2012},
-  doi     = {10.1145/2382577.2382579}
+  doi     = {10.1016/j.eswa.2012.01.039},
+  url     = {https://arxiv.org/abs/1108.3259}
 }
 
 % ------------------------------------------------- Dự báo phụ tải điện
-@article{hong2016probabilistic,
-  author  = {Hong, Tao and Fan, Shu},
-  title   = {Probabilistic electric load forecasting: A tutorial review},
-  journal = {International Journal of Forecasting},
-  volume  = {32},
-  number  = {3},
-  pages   = {914--938},
-  year    = {2016},
-  doi     = {10.1016/j.ijforecast.2015.11.011}
-}
-
 % ------------------------------------------------------------ Thống kê
-@book{little2019statistical,
-  author    = {Little, Roderick J. A. and Rubin, Donald B.},
-  title     = {Statistical Analysis with Missing Data},
-  edition   = {3},
-  publisher = {Wiley},
-  series    = {Wiley Series in Probability and Statistics},
-  year      = {2019},
-  doi       = {10.1002/9781119482260}
+@book{vanbuuren2018flexible,
+  author    = {van Buuren, Stef},
+  title     = {Flexible Imputation of Missing Data},
+  edition   = {2},
+  publisher = {Chapman and Hall/CRC},
+  address   = {Boca Raton, FL},
+  year      = {2018},
+  doi       = {10.1201/9780429492259},
+  url       = {https://stefvanbuuren.name/fimd/}
 }
 
 % ------------------------------------------------------------- Công cụ
@@ -97,7 +79,7 @@
   author  = {{scikit-learn developers}},
   title   = {{TimeSeriesSplit} -- {scikit-learn} 1.9.1 documentation},
   year    = {2026},
-  url     = {https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html},
+  url     = {https://scikit-learn.org/1.9/modules/generated/sklearn.model_selection.TimeSeriesSplit.html},
   urldate = {2026-12-09}
 }
 
@@ -105,22 +87,11 @@
   author  = {{scikit-learn developers}},
   title   = {Common pitfalls and recommended practices -- {scikit-learn} 1.9.1 documentation},
   year    = {2026},
-  url     = {https://scikit-learn.org/stable/common_pitfalls.html},
+  url     = {https://scikit-learn.org/1.9/common_pitfalls.html},
   urldate = {2026-12-09}
 }
 
 % ----------------------------------------------------- Học máy và mô hình
-@book{russell2020artificial,
-  author    = {Russell, Stuart J. and Norvig, Peter},
-  title     = {Artificial Intelligence: A Modern Approach},
-  edition   = {4},
-  publisher = {Pearson},
-  address   = {Hoboken, NJ},
-  year      = {2020},
-  isbn      = {9780134610993},
-  url       = {https://aima.cs.berkeley.edu/}
-}
-
 @book{mitchell1997machine,
   author    = {Mitchell, Tom M.},
   title     = {Machine Learning},
@@ -128,7 +99,7 @@
   address   = {New York},
   year      = {1997},
   isbn      = {0070428077},
-  url       = {https://www.cs.cmu.edu/~tom/mlbook.html}
+  url       = {https://www.cs.cmu.edu/~tom/files/MachineLearningTomMitchell.pdf}
 }
 
 @book{hastie2009elements,
@@ -139,28 +110,8 @@
   address   = {New York},
   series    = {Springer Series in Statistics},
   year      = {2009},
-  doi       = {10.1007/978-0-387-84858-7}
-}
-
-@article{hoerl1970ridge,
-  author  = {Hoerl, Arthur E. and Kennard, Robert W.},
-  title   = {Ridge Regression: Biased Estimation for Nonorthogonal Problems},
-  journal = {Technometrics},
-  volume  = {12},
-  number  = {1},
-  pages   = {55--67},
-  year    = {1970},
-  doi     = {10.1080/00401706.1970.10488634}
-}
-
-@book{breiman1984classification,
-  author    = {Breiman, Leo and Friedman, Jerome H. and Olshen, Richard A. and Stone, Charles J.},
-  title     = {Classification and Regression Trees},
-  publisher = {Wadsworth},
-  address   = {Belmont, CA},
-  year      = {1984},
-  doi       = {10.1201/9781315139470},
-  note      = {Tái bản: Routledge, 2017}
+  doi       = {10.1007/978-0-387-84858-7},
+  url     = {https://web.archive.org/web/20261213083051/https://hastie.su.domains/ElemStatLearn/}
 }
 
 @article{breiman2001random,
@@ -171,7 +122,8 @@
   number  = {1},
   pages   = {5--32},
   year    = {2001},
-  doi     = {10.1023/A:1010933404324}
+  doi     = {10.1023/A:1010933404324},
+  url     = {https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf}
 }
 
 @article{friedman2001greedy,
@@ -182,7 +134,8 @@
   number  = {5},
   pages   = {1189--1232},
   year    = {2001},
-  doi     = {10.1214/aos/1013203451}
+  doi     = {10.1214/aos/1013203451},
+  url     = {https://web.archive.org/web/20260211223822/https://jerryfriedman.su.domains/ftp/trebst.pdf}
 }
 
 % ------------------------------------------------- Tối ưu và đánh giá
@@ -194,7 +147,8 @@
   number  = {2},
   eid     = {e1484},
   year    = {2023},
-  doi     = {10.1002/widm.1484}
+  doi     = {10.1002/widm.1484},
+  url     = {https://arxiv.org/abs/2107.05847}
 }
 
 @article{bergstra2012random,
@@ -213,7 +167,8 @@
   booktitle = {Advances in Neural Information Processing Systems 35 (NeurIPS 2022), Datasets and Benchmarks Track},
   pages     = {507--520},
   year      = {2022},
-  doi       = {10.52202/068431-0037}
+  doi       = {10.52202/068431-0037},
+  url     = {https://proceedings.neurips.cc/paper_files/paper/2022/file/0378c7692da36807bdec87ab043cdadc-Paper-Datasets_and_Benchmarks.pdf}
 }
 
 @article{cerqueira2020evaluating,
@@ -224,7 +179,8 @@
   number  = {11},
   pages   = {1997--2028},
   year    = {2020},
-  doi     = {10.1007/s10994-020-05910-7}
+  doi     = {10.1007/s10994-020-05910-7},
+  url     = {https://arxiv.org/abs/1905.11744}
 }
 
 @article{hong2020energy,
@@ -234,7 +190,8 @@
   volume  = {7},
   pages   = {376--388},
   year    = {2020},
-  doi     = {10.1109/OAJPE.2020.3029979}
+  doi     = {10.1109/OAJPE.2020.3029979},
+  url     = {https://worms.pwr.edu.pl/RePEc/ahh/wpaper/WORMS_20_08.pdf}
 }
 
 @article{wang2023forecast,
@@ -245,7 +202,8 @@
   number  = {4},
   pages   = {1518--1547},
   year    = {2023},
-  doi     = {10.1016/j.ijforecast.2022.11.005}
+  doi     = {10.1016/j.ijforecast.2022.11.005},
+  url     = {https://arxiv.org/abs/2205.04216}
 }
 
 @article{viering2023shape,
@@ -256,7 +214,8 @@
   number  = {6},
   pages   = {7799--7819},
   year    = {2023},
-  doi     = {10.1109/TPAMI.2022.3220744}
+  doi     = {10.1109/TPAMI.2022.3220744},
+  url     = {https://arxiv.org/abs/2103.10948}
 }
 
 @inproceedings{chen2016xgboost,
@@ -265,5 +224,6 @@
   booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
   pages     = {785--794},
   year      = {2016},
-  doi       = {10.1145/2939672.2939785}
+  doi       = {10.1145/2939672.2939785},
+  url     = {https://arxiv.org/abs/1603.02754}
 }
