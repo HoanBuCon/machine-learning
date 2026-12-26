@@ -293,11 +293,11 @@ def tab_test_full():
 
 def tab_seeds():
     s = pd.read_csv(RES / "test_seeds.csv").pivot(index="model", columns="h", values="MAE")
-    rows = [f"{m.replace('seed', 'Hạt giống')} & " + " & ".join(num(s.loc[m, h], 4) for h in HS) + " \\\\ \\hline"
+    rows = [f"{m.replace('seed', 'Seed')} & " + " & ".join(num(s.loc[m, h], 4) for h in HS) + " \\\\ \\hline"
             for m in s.index]
     rows.append("Trung bình & " + " & ".join(num(s[h].mean(), 4) for h in HS) + " \\\\ \\hline")
     rows.append("Độ lệch chuẩn & " + " & ".join(num(s[h].std(), 4) for h in HS) + " \\\\ \\hline")
-    table("tab_seeds.tex", "MAE (kWh) của mô hình cuối trên tập kiểm tra với 5 hạt giống ngẫu nhiên",
+    table("tab_seeds.tex", "MAE (kWh) của mô hình cuối trên tập kiểm tra với 5 seed",
           "", "tab:seeds", "|l|c|c|c|c|",
           "\\textbf{Lần chạy} & \\textbf{$h = 1$} & \\textbf{$h = 6$} & \\textbf{$h = 12$} & \\textbf{$h = 24$}",
           "\n".join(rows))

@@ -290,7 +290,7 @@ Thứ hạng các mô hình học máy giữ nguyên như trên kiểm định c
 \subsection{So sánh với kiểm định chéo và độ ổn định}
 MAE trên tập kiểm tra thấp hơn MAE kiểm định chéo: 0,313 so với 0,334 kWh ở $h = 1$, và 0,441 so với 0,492 kWh ở $h = 24$. Đây không phải dấu hiệu rò rỉ, vì mô hình cơ sở cũng thấp hơn tương tự: Naive 0,408 so với 0,440 kWh, SNaive168 0,577 so với 0,602 kWh. Năm 2010 có mức tiêu thụ trung bình thấp hơn (1,055 so với 1,120 kWh ở phần kiểm định của 5 fold) nên dễ dự báo hơn. Mô hình cuối cũng được huấn luyện trên nhiều dữ liệu hơn mọi fold.
 
-Huấn luyện lại mô hình cuối với 5 hạt giống ngẫu nhiên khác nhau cho MAE trên tập kiểm tra dao động rất nhỏ, độ lệch chuẩn 0,0004--0,0008 kWh (Bảng~\ref{tab:seeds}). Biến động do tính ngẫu nhiên của thuật toán nhỏ hơn nhiều so với chênh lệch giữa các mô hình và so với biến động giữa các fold.
+Huấn luyện lại mô hình cuối với 5 seed khác nhau cho MAE trên tập kiểm tra dao động rất nhỏ, độ lệch chuẩn 0,0004--0,0008 kWh (Bảng~\ref{tab:seeds}). Biến động do tính ngẫu nhiên của thuật toán nhỏ hơn nhiều so với chênh lệch giữa các mô hình và so với biến động giữa các fold.
 
 \section{Phân tích lỗi trên tập kiểm tra}
 \label{sec:test_error}

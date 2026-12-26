@@ -35,7 +35,7 @@ Bảng~\ref{tab:folds_a0} là MAE trên phần kiểm định của từng fold 
 \input{tables/tab_folds_steps}
 
 \section{Chỉ số bổ sung trên tập kiểm tra}
-Bảng~\ref{tab:test_full} là RMSE và MAPE trên tập kiểm tra, bổ sung cho MAE ở Bảng~\ref{tab:test}. Bảng~\ref{tab:seeds} là MAE của mô hình cuối khi huấn luyện lại với 5 hạt giống ngẫu nhiên khác nhau.
+Bảng~\ref{tab:test_full} là RMSE và MAPE trên tập kiểm tra, bổ sung cho MAE ở Bảng~\ref{tab:test}. Bảng~\ref{tab:seeds} là MAE của mô hình cuối khi huấn luyện lại với 5 seed khác nhau.
 
 \input{tables/tab_test_full}
 
@@ -93,7 +93,7 @@ Mã nguồn gồm bốn notebook chạy theo thứ tự và một gói \code{src
 \end{table}
 
 \section{Cấu hình mô hình cuối}
-Cấu hình cuối được ghi vào tệp \code{ket_qua/cau_hinh_cuoi.json} trước khi dùng tập kiểm tra. Bộ đặc trưng là SUB, gồm 21 đặc trưng của BASE và 6 đặc trưng công tơ phụ. Bảng~\ref{tab:final_config} là siêu tham số của XGBoost ở từng tầm dự báo; các siêu tham số còn lại giữ giá trị mặc định của thư viện, với hạt giống 42.
+Cấu hình cuối được ghi vào tệp \code{ket_qua/cau_hinh_cuoi.json} trước khi dùng tập kiểm tra. Bộ đặc trưng là SUB, gồm 21 đặc trưng của BASE và 6 đặc trưng công tơ phụ. Bảng~\ref{tab:final_config} là siêu tham số của XGBoost ở từng tầm dự báo; các siêu tham số còn lại giữ giá trị mặc định của thư viện, với seed 42.
 
 \begin{table}[H]
     \centering
@@ -114,4 +114,4 @@ Cấu hình cuối được ghi vào tệp \code{ket_qua/cau_hinh_cuoi.json} tr�
 \end{table}
 
 \section{Các bước tái lập}
-Bước một tạo môi trường ảo và cài các thư viện trong \code{requirements.txt}. Bước hai chạy \code{01_eda.ipynb}; lần chạy đầu tự tải dữ liệu từ UCI (khoảng 20 MB). Bước ba chạy lần lượt ba notebook còn lại; notebook 03 mất khoảng 2 phút, notebook 04 khoảng 40 phút trên máy 16 luồng. Bước bốn sinh lại bảng, hình bằng \code{bao_cao/scripts} và biên dịch báo cáo bằng XeLaTeX. Mọi mô hình dùng hạt giống 42; chạy lại notebook 03 trong môi trường mới cho kết quả trùng khớp đến $10^{-14}$.
+Bước một tạo môi trường ảo và cài các thư viện trong \code{requirements.txt}. Bước hai chạy \code{01_eda.ipynb}; lần chạy đầu tự tải dữ liệu từ UCI (khoảng 20 MB). Bước ba chạy lần lượt ba notebook còn lại; notebook 03 mất khoảng 2 phút, notebook 04 khoảng 40 phút trên máy 16 luồng. Bước bốn sinh lại bảng, hình bằng \code{bao_cao/scripts} và biên dịch báo cáo bằng XeLaTeX. Mọi mô hình dùng seed 42; chạy lại notebook 03 trong môi trường mới cho kết quả trùng khớp đến $10^{-14}$.

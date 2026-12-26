@@ -372,7 +372,7 @@ Bảng~\ref{tab:algorithms} nêu tiền xử lý, cấu hình ban đầu và kh�
     \end{tabularx}
 \end{table}
 
-Cấu hình ban đầu được cố định ở các giá trị phổ biến, không chọn theo kết quả kiểm định, để tách riêng tác động của việc tối ưu. Không gian tìm kiếm được đặt quanh các giá trị này. Random Forest có ít lần thử hơn XGBoost vì có ít siêu tham số hơn và mỗi lần huấn luyện lâu hơn. Mọi mô hình dùng hạt giống ngẫu nhiên 42.
+Cấu hình ban đầu được cố định ở các giá trị phổ biến, không chọn theo kết quả kiểm định, để tách riêng tác động của việc tối ưu. Không gian tìm kiếm được đặt quanh các giá trị này. Random Forest có ít lần thử hơn XGBoost vì có ít siêu tham số hơn và mỗi lần huấn luyện lâu hơn. Mọi mô hình dùng seed 42.
 
 \subsection{Đường ống tiền xử lý}
 Các bước tiền xử lý được gộp với mô hình thành một Pipeline của scikit-learn~\cite{pedregosa2011scikit}. Với mô hình tuyến tính, Pipeline mã hóa one-hot các biến lịch, điền trung vị rồi chuẩn hóa z-score~\eqref{eq:zscore} các đặc trưng số. Với Random Forest, Pipeline chỉ điền trung vị. XGBoost nhận dữ liệu trực tiếp.
