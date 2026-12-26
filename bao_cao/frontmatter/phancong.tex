@@ -1,6 +1,20 @@
 \unnumberedchapter{PHÂN CÔNG NHIỆM VỤ}
 
 % Nhóm kiểm tra lại cho đúng thực tế; mỗi thành viên commit phần việc của mình lên Git.
+\definecolor{PhanCongHead}{RGB}{146,208,80}
+
+% Nội dung từng nhiệm vụ, dùng chung cho hai bảng
+\newcommand{\pcA}{Tìm hiểu đề tài, chọn bộ dữ liệu; phát biểu bài toán và chọn chỉ số đánh giá}
+\newcommand{\pcB}{Nghiên cứu cơ sở lý thuyết về học máy và dự báo chuỗi thời gian}
+\newcommand{\pcC}{Khảo sát dữ liệu: thống kê mô tả, phân bố; xử lý chất lượng dữ liệu}
+\newcommand{\pcD}{Xây dựng nhãn theo giờ; phân tích tương quan, tự tương quan và mùa vụ}
+\newcommand{\pcE}{Tạo bảng có giám sát, chia dữ liệu theo thời gian, pipeline tiền xử lý}
+\newcommand{\pcF}{Thiết kế đặc trưng; cài đặt mô hình cơ sở và ba mô hình học máy; kiểm định chéo}
+\newcommand{\pcG}{Phân tích lỗi, tầm quan trọng đặc trưng và hạn chế của mô hình}
+\newcommand{\pcH}{Cải tiến: đặc trưng mới, tối ưu siêu tham số, Ridge và Voting}
+\newcommand{\pcI}{Ablation, chọn mô hình cuối, đánh giá trên tập kiểm tra}
+\newcommand{\pcJ}{Viết báo cáo, rà soát mã nguồn và số liệu; chuẩn bị thuyết trình}
+
 \noindent\textbf{Phân công nhiệm vụ theo tiến độ thực hiện:}
 
 \begingroup
@@ -8,31 +22,32 @@
 \noindent
 \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.2cm}|}
 \hline
+\rowcolor{PhanCongHead}
 \textbf{Stt} & \centering\arraybackslash\textbf{Tên nhiệm vụ} & \centering\arraybackslash\textbf{Người thực hiện} \\ \hline
-1 & Chọn đề tài và bộ dữ liệu, phát biểu bài toán, xác định chỉ số đánh giá (tuần 1--3) & Cả nhóm \\ \hline
-2 & Nạp dữ liệu, từ điển dữ liệu, thống kê mô tả, phân bố các biến (tuần 3--4) & Trần Trọng Hoàn \\ \hline
-3 & Xây dựng nhãn theo giờ, tương quan, tự tương quan, phân tích theo ngày (tuần 3--4) & Vũ Ngọc Quý \\ \hline
-4 & Định lượng và xử lý vấn đề chất lượng dữ liệu, so sánh trước -- sau (tuần 3--4) & Trần Trọng Hoàn \\ \hline
-5 & Bảng có giám sát, chia dữ liệu theo thời gian, pipeline tiền xử lý (tuần 4) & Vũ Ngọc Quý \\ \hline
-6 & Thiết kế đặc trưng, cài đặt mô hình cơ sở và mô hình học máy, kiểm định chéo (tuần 5--6) & Trần Trọng Hoàn \\ \hline
-7 & Phân tích lỗi, so sánh huấn luyện -- kiểm định, tầm quan trọng đặc trưng (tuần 5--6) & Vũ Ngọc Quý \\ \hline
-8 & Đường cong học tập, đường cong kiểm định, phân tích hạn chế (tuần 7) & Vũ Ngọc Quý \\ \hline
-9 & Cải tiến đặc trưng, tối ưu siêu tham số, tổ hợp mô hình (tuần 7--8) & Trần Trọng Hoàn \\ \hline
-10 & Ablation, lựa chọn mô hình cuối, đánh giá trên tập kiểm tra (tuần 8) & Vũ Ngọc Quý \\ \hline
-11 & Viết báo cáo, rà soát mã nguồn và kết quả (tuần 4, 6, 8) & Cả nhóm \\ \hline
+1 & \pcA & Trần Trọng Hoàn\newline Vũ Ngọc Quý \\ \hline
+2 & \pcB & Trần Trọng Hoàn\newline Vũ Ngọc Quý \\ \hline
+3 & \pcC & Trần Trọng Hoàn \\ \hline
+4 & \pcD & Vũ Ngọc Quý \\ \hline
+5 & \pcE & Vũ Ngọc Quý \\ \hline
+6 & \pcF & Trần Trọng Hoàn \\ \hline
+7 & \pcG & Vũ Ngọc Quý \\ \hline
+8 & \pcH & Trần Trọng Hoàn \\ \hline
+9 & \pcI & Vũ Ngọc Quý \\ \hline
+10 & \pcJ & Trần Trọng Hoàn\newline Vũ Ngọc Quý \\ \hline
 \end{tabularx}
 \endgroup
 
-\vspace{0.6cm}
+\clearpage
 \noindent\textbf{Phân công nhiệm vụ theo thành viên thực hiện:}
 
 \begingroup
 \setstretch{1.15}
 \noindent
-\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.0cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{2.2cm}|}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.0cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.6cm}|}
 \hline
+\rowcolor{PhanCongHead}
 \textbf{Stt} & \centering\arraybackslash\textbf{Thành viên} & \centering\arraybackslash\textbf{Nhiệm vụ} & \textbf{Chữ ký} \\ \hline
-1 & Trần Trọng Hoàn & - Nhóm trưởng; quản lý tiến độ và kho mã nguồn.\newline - Dữ liệu: nạp dữ liệu, thống kê mô tả, chất lượng dữ liệu.\newline - Mô hình: thiết kế đặc trưng, cài đặt mô hình, kiểm định chéo.\newline - Cải tiến: đặc trưng mới, tối ưu siêu tham số, tổ hợp mô hình. & \\[1.2cm] \hline
-2 & Vũ Ngọc Quý & - Nhãn theo giờ, tương quan và tính mùa vụ.\newline - Chuẩn bị dữ liệu: chia theo thời gian, pipeline tiền xử lý.\newline - Phân tích lỗi và tầm quan trọng đặc trưng.\newline - Đường cong học tập, ablation, đánh giá trên tập kiểm tra. & \\[1.2cm] \hline
+1 & Trần Trọng Hoàn & \pcA\newline \pcB\newline \pcC\newline \pcF\newline \pcH\newline \pcJ & \\ \hline
+2 & Vũ Ngọc Quý & \pcA\newline \pcB\newline \pcD\newline \pcE\newline \pcG\newline \pcI\newline \pcJ & \\ \hline
 \end{tabularx}
 \endgroup
