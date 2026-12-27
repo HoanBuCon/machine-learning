@@ -71,7 +71,7 @@ function drawForm(main, result, d, submit, reset) {
     const fields = new Map();
     const fsets = LAGS.map((k) => {
         const t = addHours(d.goc, -Number(k));
-        const label = k === "0" ? `Giờ gốc ${dt(t)}` : `${dt(t)} (t − ${k})`;
+        const head = k === "0" ? "Giờ gốc t" : `Giờ t − ${k}`;
         const children = [];
         const f = field("Điện năng tổng (kWh)", numberInput(d.tong[k] ?? null));
         fields.set(`tong.${k}`, f);
@@ -83,14 +83,16 @@ function drawForm(main, result, d, submit, reset) {
                 children.push(fs.root);
             }
         }
-        return h("fieldset", {}, h("legend", {}, label), ...children);
+        return h("fieldset", { class: "hour-col" }, h("legend", {}, head, h("span", { class: "legend-date" }, dt(t))), ...children);
     });
     const [lo, hi] = d.khoang_huan_luyen;
     submit.disabled = false;
     reset.disabled = false;
     const out = result.querySelector(".pn-out");
     out.replaceChildren(h("p", { class: "small muted" }, "Sửa số liệu ở bên trái rồi bấm “Dự báo với số liệu này”."));
-    const form = h("form", { class: "form-col", id: FORM_ID, novalidate: true, "aria-labelledby": "f-title" }, h("div", {}, h("h2", { class: "sec-title", id: "f-title" }, `Số liệu đến ${dt(d.goc)}`), h("p", { class: "sec-sub small" }, `Điện năng tổng trong tập huấn luyện nằm trong khoảng ${num(lo)}–${num(hi)} kWh mỗi giờ. Ba công tơ phụ là một phần của điện năng tổng trong cùng giờ.`)), ...fsets);
+    const form = h("form", { class: "form-col", id: FORM_ID, novalidate: true, "aria-labelledby": "f-title" }, h("div", {}, h("h2", { class: "sec-title", id: "f-title" }, `Số liệu đến ${dt(d.goc)}`), h("p", { class: "sec-sub small" }, `Điện năng tổng trong tập huấn luyện nằm trong khoảng ${num(lo)}–${num(hi)} kWh mỗi giờ. Ba công tơ phụ là một phần của điện năng tổng trong cùng giờ.`)), 
+    // Mỗi giờ là một cột; hết chỗ thì cột xuống hàng dưới.
+    h("div", { class: "hour-grid" }, ...fsets));
     main.replaceChildren(h("div", { class: "sec" }, form));
     reset.onclick = () => {
         for (const [key, f] of fields) {

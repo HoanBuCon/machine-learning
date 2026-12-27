@@ -306,6 +306,9 @@ details.more[open] > summary svg { transform: rotate(90deg); }
 .form-col { display: flex; flex-direction: column; gap: var(--s-24); max-width: var(--w-read); }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--s-12); }
 legend { padding: 0; font-weight: var(--fw-semibold); margin-bottom: var(--s-12); }
+.hour-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--w-hour), 1fr)); gap: var(--s-24) var(--s-16); align-items: start; }
+.hour-col .inp-num { width: 100%; }
+.legend-date { display: block; font-weight: var(--fw-regular); font-size: var(--fs-13); line-height: var(--lh-13); color: var(--c-text-2); }
 .legend-sub { font-weight: var(--fw-regular); color: var(--c-text-2); margin-left: var(--s-8); }
 
 /* ------------------------------------------------------------------ responsive */
