@@ -20,6 +20,7 @@ cao_phim/
 ├── ket_qua/                          # bảng kết quả do notebook 03, 04 ghi ra (CSV, Parquet, JSON)
 ├── scripts/luu_mo_hinh.py            # huấn luyện lại, lưu và đối chiếu mô hình cuối
 ├── mo_hinh/                          # mô hình đã lưu (không đưa lên Git, do script trên tạo)
+├── web/                              # web demo: máy chủ Python chuẩn + giao diện TypeScript
 ├── bao_cao/                          # báo cáo LaTeX
 └── data/                             # dữ liệu (không đưa lên Git; notebook 01 tự tải)
 ```
@@ -73,6 +74,30 @@ siêu tham số, mốc chia 2010-01-01 và `random_state = 42`), chỉ trên t�
 Nếu một điều không đạt, script dừng với mã lỗi 1 và không ghi file. Khi đạt, thư mục `mo_hinh/` (không đưa lên
 Git) gồm `h01.json`, `h06.json`, `h12.json`, `h24.json` (định dạng JSON của XGBoost) và `thong_tin.json` (cấu hình,
 phiên bản thư viện, kết quả đối chiếu). Cần đúng phiên bản trong `requirements.txt`; script cảnh báo nếu khác.
+
+## Web demo
+
+Cần có `mo_hinh/` (chạy `scripts/luu_mo_hinh.py` trước). Máy chủ chỉ dùng thư viện chuẩn của Python cùng các
+gói đã có trong `requirements.txt`. Giao diện đã biên dịch sẵn trong `web/static/js`. Chạy trong thư mục
+`cao_phim`:
+
+```bash
+python web/server.py            # mở http://127.0.0.1:8765
+```
+
+Các trang của web demo:
+
+- **Dự báo:** chọn một giờ gốc trong năm 2010. Trang hiện dự báo 1, 6, 12, 24 giờ tới, số liệu thực tế và
+  ba mô hình cơ sở.
+- **Thử số liệu:** sửa điện năng của 4 giờ gần nhất và ba công tơ phụ, rồi dự báo lại. Đặc trưng được tính
+  lại bằng `src/features.py`. Kết quả này chưa được kiểm chứng, vì sai số trong báo cáo chỉ đo trên số liệu
+  thực.
+- **Kết quả kiểm tra**, **Dữ liệu theo giờ**, **Mô hình:** đọc thẳng từ `ket_qua/`, `data/processed/` và
+  `mo_hinh/thong_tin.json`.
+
+Sửa giao diện thì cần Node 20 trở lên. Trong `web/`, chạy `npm install` rồi `npm run check`. Lệnh này chạy
+typecheck, lint giao diện, test token, test lint và build. Test API chạy trong `cao_phim` bằng
+`python -m unittest discover -s web/tests`. Thiết kế và kết quả đo ghi ở `web/THIET_KE.md`.
 
 ## Báo cáo
 

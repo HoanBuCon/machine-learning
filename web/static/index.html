@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dự báo điện năng</title>
+  <script>
+    /* Đặt giao diện trước lần vẽ đầu để không nháy. Giá trị: sang | toi | he-thong (mặc định). */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("giao-dien"); } catch (e) {}
+      var dark = t === "toi" || (t !== "sang" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    })();
+  </script>
+  <link rel="preload" href="/fonts/BeVietnamPro-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div id="app" class="app"></div>
+  <noscript>Ứng dụng cần JavaScript để chạy.</noscript>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
