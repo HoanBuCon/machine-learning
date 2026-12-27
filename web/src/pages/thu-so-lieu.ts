@@ -36,7 +36,7 @@ function layout(ctx: Ctx, tq: TongQuan): void {
     h("h2", { class: "pn-title", id: "p-kq" }, "Dự báo"),
     h("div", { class: "fld-row" }, submit, reset),
     h("div", { class: "pn-out", "aria-live": "polite" },
-      h("p", { class: "small muted" }, "Sửa số liệu ở bên trái rồi bấm “Dự báo với số liệu này”.")));
+      h("p", { class: "small muted" }, "Sửa các ô số liệu rồi bấm “Dự báo với số liệu này”.")));
   const panel = h("aside", { class: "rec-panel on-panel cuon", "aria-label": "Thời điểm gốc và dự báo" }, gocForm, result);
   ctx.content.replaceChildren(h("div", { class: "rec" }, main, panel));
 
@@ -57,7 +57,7 @@ function layout(ctx: Ctx, tq: TongQuan): void {
   };
 
   if (store.get("goc")) loadReal();
-  else main.replaceChildren(stateView("empty", "Chưa chọn thời điểm gốc", "Chọn ngày, giờ gốc ở panel rồi bấm Tải số liệu thực. Số liệu thực sẽ được điền sẵn để bạn sửa."));
+  else main.replaceChildren(stateView("empty", "Chưa chọn thời điểm gốc", "Chọn ngày và giờ ở mục Thời điểm gốc rồi bấm Tải số liệu thực. Số liệu thực sẽ được điền sẵn để bạn sửa."));
 }
 
 function numberInput(value: number | null): HTMLInputElement {
@@ -94,7 +94,7 @@ function drawForm(main: HTMLElement, result: HTMLElement, d: SoLieuGoc, submit: 
   submit.disabled = false;
   reset.disabled = false;
   const out = result.querySelector(".pn-out") as HTMLElement;
-  out.replaceChildren(h("p", { class: "small muted" }, "Sửa số liệu ở bên trái rồi bấm “Dự báo với số liệu này”."));
+  out.replaceChildren(h("p", { class: "small muted" }, "Sửa các ô số liệu rồi bấm “Dự báo với số liệu này”."));
   const form = h("form", { class: "form-col", id: FORM_ID, novalidate: true, "aria-labelledby": "f-title" },
     h("div", {},
       h("h2", { class: "sec-title", id: "f-title" }, `Số liệu đến ${dt(d.goc)}`),

@@ -59,3 +59,19 @@ export function addHours(iso, k) {
     const t = new Date(Date.UTC(p.y, p.m - 1, p.d, p.hh + k));
     return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}T${pad(t.getUTCHours())}:00`;
 }
+/** Số giữ nguyên độ chính xác vốn có (siêu tham số): 0.03 → "0,03", 400 → "400". */
+export function plain(v) {
+    if (typeof v !== "number")
+        return v === null || v === undefined ? "–" : String(v);
+    return new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 10, useGrouping: false }).format(v);
+}
+const SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+/** Số rất nhỏ dạng khoa học kiểu Việt: 1.2e-7 → "1,2 × 10⁻⁷"; 0 → "0"; 1e-6 → "10⁻⁶". */
+export function sci(v, digits = 1) {
+    if (v === 0)
+        return "0";
+    const [m = "", e = "0"] = v.toExponential(digits).split("e");
+    const exp = String(Number(e)).split("").map((c) => SUP[c] ?? c).join("");
+    const mant = Number(m);
+    return mant === 1 ? `10${exp}` : `${num(mant, digits)} × 10${exp}`;
+}

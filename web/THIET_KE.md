@@ -189,12 +189,22 @@ Lệnh `npm run check` (typecheck, lint, test, build) và `python -m unittest di
   - "Thử số liệu" với số liệu không đổi cho đúng dự báo gốc.
   - Các lỗi đầu vào được bắt.
   - Gọi HTTP thật cho các mã 200, 400, 404, 405, 413 và 422.
-- `tools/do-trang.js` đo 6 trang ở 320, 375, 768 px và ở bề rộng của khung trình duyệt (1705 px). Kết quả:
+- `tools/do-trang.js` đo 6 trang ở 320, 375, 768, 1024 và 1280 px. Kết quả:
   - Không cuộn ngang.
   - Không khoảng cách nào ngoài thang 2/4/8/12/16/24/32 (cùng các bội 40/48/56/64 của khung).
   - Không cỡ chữ ngoài thang.
   - Không vùng bấm dưới 24 px (dưới 44 px khi con trỏ thô).
   - Mép trái nội dung ở đúng một giá trị mỗi khổ: 16 px trên điện thoại, 72 px trên tablet (thanh icon 56 + 16).
+
+- Bốn trạng thái được kiểm trên cả 6 trang:
+  - Đang tải: giả lập mạng chậm.
+  - Lỗi kèm "Thử lại": giả lập mất kết nối; bấm "Thử lại" thì tải được lại.
+  - Trống: chưa chọn giờ gốc.
+  - Đã lọc: bộ lọc trang Kết quả.
+- Trang 404 không có "Thử lại". Dữ liệu theo giờ: nếu tháng lưu từ lần trước không còn, trang tự về tháng
+  mặc định thay vì kẹt ở trang lỗi.
+- Bàn phím: thứ tự Tab theo thứ tự đọc. Mọi phần tử nhận focus có viền 2 px. Menu giao diện mở bằng Enter,
+  di chuyển bằng mũi tên, Esc đóng menu và trả focus về nút.
 
 Chỗ lệch so với yêu cầu, có lý do:
 

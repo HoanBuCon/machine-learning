@@ -49,7 +49,7 @@ function layout(ctx, tq, mh) {
             if (e instanceof ApiError && e.field === "goc") {
                 picker.setError(e.message);
                 picker.focus();
-                main.replaceChildren(emptyMain("Chưa có kết quả", "Sửa thời điểm gốc ở panel bên phải rồi bấm Dự báo."));
+                main.replaceChildren(emptyMain("Chưa có kết quả", "Sửa thời điểm gốc ở mục Thời điểm gốc rồi bấm Dự báo."));
             }
             else {
                 main.replaceChildren(errorView(e, () => fetchAndDraw(v)));
@@ -60,7 +60,7 @@ function layout(ctx, tq, mh) {
         fetchAndDraw(goc);
     else {
         ctx.setTitle("Dự báo");
-        main.replaceChildren(emptyMain("Chưa chọn thời điểm gốc", "Chọn ngày và giờ gốc ở panel bên phải rồi bấm Dự báo."));
+        main.replaceChildren(emptyMain("Chưa chọn thời điểm gốc", "Chọn ngày và giờ ở mục Thời điểm gốc rồi bấm Dự báo."));
     }
 }
 function emptyMain(title, text) {

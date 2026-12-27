@@ -165,7 +165,11 @@ export function pagination(page, pages, info, go) {
     const prev = button("Trang trước", { kind: "text", size: "sm", icon: "chevronLeft", disabled: page <= 1, onClick: () => go(page - 1) });
     const next = button("Trang sau", { kind: "text", size: "sm", disabled: page >= pages, onClick: () => go(page + 1) });
     next.append(icon("chevronRight"));
-    return h("nav", { class: "pg", "aria-label": "Phân trang" }, h("span", { class: "pg-info", "aria-live": "polite" }, info), h("span", { class: "tab" }, `Trang ${page}/${pages}`), prev, next);
+    const infoEl = h("span", { class: "pg-info", "aria-live": "polite" }, info);
+    // Chỉ một trang thì không cần nút chuyển trang.
+    if (pages <= 1)
+        return h("div", { class: "pg" }, infoEl);
+    return h("nav", { class: "pg", "aria-label": "Phân trang" }, infoEl, h("span", { class: "tab" }, `Trang ${page}/${pages}`), prev, next);
 }
 // ------------------------------------------------------------------ biểu đồ đường SVG
 const NS = "http://www.w3.org/2000/svg";

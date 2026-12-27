@@ -190,9 +190,11 @@ export function pagination(page: number, pages: number, info: string, go: (p: nu
   const prev = button("Trang trước", { kind: "text", size: "sm", icon: "chevronLeft", disabled: page <= 1, onClick: () => go(page - 1) });
   const next = button("Trang sau", { kind: "text", size: "sm", disabled: page >= pages, onClick: () => go(page + 1) });
   next.append(icon("chevronRight"));
+  const infoEl = h("span", { class: "pg-info", "aria-live": "polite" }, info);
+  // Chỉ một trang thì không cần nút chuyển trang.
+  if (pages <= 1) return h("div", { class: "pg" }, infoEl);
   return h("nav", { class: "pg", "aria-label": "Phân trang" },
-    h("span", { class: "pg-info", "aria-live": "polite" }, info),
-    h("span", { class: "tab" }, `Trang ${page}/${pages}`), prev, next);
+    infoEl, h("span", { class: "tab" }, `Trang ${page}/${pages}`), prev, next);
 }
 
 // ------------------------------------------------------------------ biểu đồ đường SVG

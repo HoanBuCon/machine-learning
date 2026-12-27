@@ -1,6 +1,6 @@
 // Danh sách: điện năng theo giờ (data/processed/hourly.parquet), lọc theo tháng, phân trang phía máy chủ.
 
-import { api, type DongDuLieu, type TrangDuLieu } from "../api.js";
+import { api, ApiError, type DongDuLieu, type TrangDuLieu } from "../api.js";
 import { h } from "../dom.js";
 import { dt, int, month, num } from "../fmt.js";
 import type { Ctx } from "../main.js";
@@ -23,6 +23,12 @@ export function pageDuLieu(ctx: Ctx): void {
       draw(d);
     }, (e) => {
       if (ctx.signal.aborted) return;
+      // Tháng hoặc trang lưu từ lần trước không còn hợp lệ: về tháng mặc định thay vì kẹt ở trang lỗi.
+      if (e instanceof ApiError && e.status === 404 && (thang !== null || trang !== 1)) {
+        store.set("duLieu", { thang: null, trang: 1 });
+        load(null, 1);
+        return;
+      }
       body.replaceChildren(errorView(e, () => load(thang, trang)));
     });
   };

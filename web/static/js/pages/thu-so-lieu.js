@@ -26,7 +26,7 @@ function layout(ctx, tq) {
     const submit = button("Dự báo với số liệu này", { kind: "primary", type: "submit", disabled: true });
     submit.setAttribute("form", FORM_ID);
     const reset = button("Đặt lại số liệu thực", { kind: "text", icon: "reset", disabled: true });
-    const result = h("section", { class: "pn-sec", "aria-labelledby": "p-kq" }, h("h2", { class: "pn-title", id: "p-kq" }, "Dự báo"), h("div", { class: "fld-row" }, submit, reset), h("div", { class: "pn-out", "aria-live": "polite" }, h("p", { class: "small muted" }, "Sửa số liệu ở bên trái rồi bấm “Dự báo với số liệu này”.")));
+    const result = h("section", { class: "pn-sec", "aria-labelledby": "p-kq" }, h("h2", { class: "pn-title", id: "p-kq" }, "Dự báo"), h("div", { class: "fld-row" }, submit, reset), h("div", { class: "pn-out", "aria-live": "polite" }, h("p", { class: "small muted" }, "Sửa các ô số liệu rồi bấm “Dự báo với số liệu này”.")));
     const panel = h("aside", { class: "rec-panel on-panel cuon", "aria-label": "Thời điểm gốc và dự báo" }, gocForm, result);
     ctx.content.replaceChildren(h("div", { class: "rec" }, main, panel));
     const loadReal = () => {
@@ -55,7 +55,7 @@ function layout(ctx, tq) {
     if (store.get("goc"))
         loadReal();
     else
-        main.replaceChildren(stateView("empty", "Chưa chọn thời điểm gốc", "Chọn ngày, giờ gốc ở panel rồi bấm Tải số liệu thực. Số liệu thực sẽ được điền sẵn để bạn sửa."));
+        main.replaceChildren(stateView("empty", "Chưa chọn thời điểm gốc", "Chọn ngày và giờ ở mục Thời điểm gốc rồi bấm Tải số liệu thực. Số liệu thực sẽ được điền sẵn để bạn sửa."));
 }
 function numberInput(value) {
     return h("input", { class: "inp inp-num", type: "text", inputmode: "decimal", autocomplete: "off",
@@ -89,7 +89,7 @@ function drawForm(main, result, d, submit, reset) {
     submit.disabled = false;
     reset.disabled = false;
     const out = result.querySelector(".pn-out");
-    out.replaceChildren(h("p", { class: "small muted" }, "Sửa số liệu ở bên trái rồi bấm “Dự báo với số liệu này”."));
+    out.replaceChildren(h("p", { class: "small muted" }, "Sửa các ô số liệu rồi bấm “Dự báo với số liệu này”."));
     const form = h("form", { class: "form-col", id: FORM_ID, novalidate: true, "aria-labelledby": "f-title" }, h("div", {}, h("h2", { class: "sec-title", id: "f-title" }, `Số liệu đến ${dt(d.goc)}`), h("p", { class: "sec-sub small" }, `Điện năng tổng trong tập huấn luyện nằm trong khoảng ${num(lo)}–${num(hi)} kWh mỗi giờ. Ba công tơ phụ là một phần của điện năng tổng trong cùng giờ.`)), 
     // Mỗi giờ là một cột; hết chỗ thì cột xuống hàng dưới.
     h("div", { class: "hour-grid" }, ...fsets));
