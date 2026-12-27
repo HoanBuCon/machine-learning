@@ -1,0 +1,96 @@
+/* Token thiết kế: nguồn duy nhất của màu, cỡ chữ, khoảng cách, kích thước, bo góc, bóng.
+   Component chỉ dùng var(--...). Xem THIET_KE.md. Test đọc thẳng file này (tests/*.test.mjs).
+   Quy ước chú thích @neutral: token xám trung tính, test yêu cầu R = G = B. */
+
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("../fonts/BeVietnamPro-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 500; font-style: normal; font-display: swap;
+  src: url("../fonts/BeVietnamPro-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-style: normal; font-display: swap;
+  src: url("../fonts/BeVietnamPro-SemiBold.ttf") format("truetype"); }
+
+:root {
+  color-scheme: light;
+  /* màu: chế độ sáng */
+  --c-bg: #FFFFFF;               /* @neutral */
+  --c-panel: #F7F7F7;            /* @neutral */
+  --c-raised: #FFFFFF;           /* @neutral */
+  --c-input: #EFEFEF;            /* @neutral */
+  --c-input-on-panel: #FFFFFF;   /* @neutral */
+  --c-hover: #EFEFEF;            /* @neutral */
+  --c-selected: #E8E8E8;         /* @neutral */
+  --c-line: #E2E2E2;             /* @neutral */
+  --c-text: #171717;             /* @neutral */
+  --c-text-2: #5C5C5C;           /* @neutral */
+  --c-primary: #1F1F1F;          /* @neutral */
+  --c-primary-hover: #383838;    /* @neutral */
+  --c-on-primary: #FFFFFF;       /* @neutral */
+  --c-focus: #171717;            /* @neutral */
+  --c-control-border: #767676;   /* @neutral chỉ dùng khi prefers-contrast: more */
+  --c-scroll-thumb: #C4C4C4;     /* @neutral */
+  --c-brand: #0B62C4;
+  --c-success: #1A7F37;
+  --c-warning: #8A5A00;
+  --c-danger: #C4232D;
+  --shadow-overlay: 0 4px 16px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04);
+
+  /* chữ */
+  --font: "Be Vietnam Pro", system-ui, sans-serif;
+  --fs-12: 12px; --lh-12: 16px;
+  --fs-13: 13px; --lh-13: 20px;
+  --fs-14: 14px; --lh-14: 20px;
+  --fs-16: 16px; --lh-16: 24px;
+  --fs-18: 18px; --lh-18: 24px;
+  --fs-hero: 24px; --lh-hero: 32px;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600;
+
+  /* khoảng cách */
+  --s-2: 2px; --s-4: 4px; --s-8: 8px; --s-12: 12px; --s-16: 16px; --s-24: 24px; --s-32: 32px;
+  --page-x: 16px;
+
+  /* kích thước */
+  --h-control: 32px; --h-control-sm: 28px; --h-row-action: 24px;
+  --h-row: 36px; --h-head: 32px; --h-menu: 32px; --h-topbar: 48px;
+  --pad-btn: 12px; --pad-btn-sm: 8px; --pad-input: 8px;
+  --icon: 16px; --icon-stroke: 1.5;
+  --w-sidebar: 232px; --w-rail: 56px; --w-panel: 352px; --w-read: 740px; --w-field: 320px; --w-hour: 168px;
+  --h-bottombar: 56px;
+  --touch: 44px;
+  --border: 1px; --focus-ring: 2px;
+
+  /* bo góc */
+  --r-tag: 4px; --r-control: 6px; --r-dialog: 12px; --r-full: 999px;
+
+  /* chuyển động */
+  --dur: 150ms; --ease: cubic-bezier(0.2, 0, 0, 1);
+  --scrollbar: 10px;
+}
+
+@media (min-width: 1024px) { :root { --page-x: 24px; } }
+
+/* chế độ tối: xám than, bề mặt cao hơn thì sáng hơn */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: #1C1C1C;               /* @neutral */
+  --c-panel: #161616;            /* @neutral */
+  --c-raised: #272727;           /* @neutral */
+  --c-input: #292929;            /* @neutral */
+  --c-input-on-panel: #292929;   /* @neutral */
+  --c-hover: #2A2A2A;            /* @neutral */
+  --c-selected: #333333;         /* @neutral */
+  --c-line: #343434;             /* @neutral */
+  --c-text: #ECECEC;             /* @neutral */
+  --c-text-2: #A6A6A6;           /* @neutral */
+  --c-primary: #ECECEC;          /* @neutral */
+  --c-primary-hover: #D4D4D4;    /* @neutral */
+  --c-on-primary: #171717;       /* @neutral */
+  --c-focus: #ECECEC;            /* @neutral */
+  --c-control-border: #8F8F8F;   /* @neutral */
+  --c-scroll-thumb: #4A4A4A;     /* @neutral */
+  --c-brand: #5AA2F0;
+  --c-success: #4AC26B;
+  --c-warning: #D9A43A;
+  --c-danger: #F47067;
+  --shadow-overlay: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
