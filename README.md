@@ -18,6 +18,8 @@ cao_phim/
 │   └── 04_toi_uu_cai_tien.ipynb      # Tuần 8: đường cong học tập/kiểm định, đặc trưng mới, tối ưu siêu tham số, ablation, tập kiểm tra 2010
 ├── src/                              # mã dùng chung: đặc trưng, mô hình, đánh giá
 ├── ket_qua/                          # bảng kết quả do notebook 03, 04 ghi ra (CSV, Parquet, JSON)
+├── scripts/luu_mo_hinh.py            # huấn luyện lại, lưu và đối chiếu mô hình cuối
+├── mo_hinh/                          # mô hình đã lưu (không đưa lên Git, do script trên tạo)
 ├── bao_cao/                          # báo cáo LaTeX
 └── data/                             # dữ liệu (không đưa lên Git; notebook 01 tự tải)
 ```
@@ -51,6 +53,26 @@ jupyter nbconvert --to notebook --execute --inplace 01_eda.ipynb 02_chuan_bi_du_
 
 Mọi mô hình dùng `random_state = 42`. Tập kiểm tra năm 2010 chỉ được dùng ở mục 9 của notebook 04, sau khi
 cấu hình mô hình cuối đã được chọn bằng kiểm định chéo và ghi vào `ket_qua/cau_hinh_cuoi.json`.
+
+## Lưu mô hình cuối
+
+Notebook 04 chỉ ghi kết quả, không lưu mô hình. Để có file mô hình dùng lại được (ví dụ cho web demo), chạy
+trong thư mục `cao_phim` sau khi đã có `data/processed/hourly.parquet`:
+
+```bash
+python scripts/luu_mo_hinh.py
+```
+
+Script huấn luyện lại mô hình cuối của từng tầm dự báo theo đúng `ket_qua/cau_hinh_cuoi.json` (cùng đặc trưng,
+siêu tham số, mốc chia 2010-01-01 và `random_state = 42`), chỉ trên tập huấn luyện. Sau đó nó kiểm tra ba điều:
+
+1. Dự báo trên tập kiểm tra 2010 trùng với `ket_qua/test_predictions.parquet` (lệch không quá 1e-6 kWh).
+2. MAE, RMSE, MAPE trùng với `ket_qua/test_metrics.csv`.
+3. Nạp lại file vừa ghi và dự báo lại cho kết quả trùng với mô hình trong bộ nhớ.
+
+Nếu một điều không đạt, script dừng với mã lỗi 1 và không ghi file. Khi đạt, thư mục `mo_hinh/` (không đưa lên
+Git) gồm `h01.json`, `h06.json`, `h12.json`, `h24.json` (định dạng JSON của XGBoost) và `thong_tin.json` (cấu hình,
+phiên bản thư viện, kết quả đối chiếu). Cần đúng phiên bản trong `requirements.txt`; script cảnh báo nếu khác.
 
 ## Báo cáo
 
