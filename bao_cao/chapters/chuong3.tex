@@ -1,0 +1,341 @@
+\chapter{KẾT QUẢ THỰC NGHIỆM}
+\label{chap:results}
+
+Các mục~\ref{sec:cv_results} đến~\ref{sec:ablation} dùng kết quả kiểm định chéo trên tập huấn luyện. Tập kiểm tra năm 2010 chỉ được dùng ở Mục~\ref{sec:test} và Mục~\ref{sec:test_error}, sau khi mọi lựa chọn đã được chốt. Kết quả theo từng fold và thời gian huấn luyện được trình bày ở Phụ lục~\ref{app:results}.
+
+\section{Kết quả của mô hình ban đầu}
+\label{sec:cv_results}
+
+\subsection{So sánh với mô hình cơ sở}
+Bảng~\ref{tab:cv_summary} là kết quả kiểm định chéo ở bước A0, gồm bốn mô hình cơ sở và ba mô hình học máy.
+
+\input{tables/tab_cv_summary}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/mae_theo_h.pdf}
+    \caption{MAE kiểm định chéo theo tầm dự báo (trung bình $\pm$ độ lệch chuẩn qua 5 fold)}
+    \label{fig:mae_h}
+\end{figure}
+
+Mô hình cơ sở tốt nhất thay đổi theo $h$ (Hình~\ref{fig:mae_h}). Naive tốt nhất ở $h = 1$ (0,440 kWh) nhưng kém nhất ở $h = 6$ (0,971 kWh, kém cả Mean), đúng với tự tương quan gần bằng 0 ở độ trễ 6. Từ $h = 6$, SNaive168 tốt nhất với MAE khoảng 0,602 kWh. Mean và SNaive168 không phụ thuộc $h$, vì dự báo của chúng không dùng giá trị gần thời điểm gốc.
+
+\input{tables/tab_vs_baseline}
+
+Theo Bảng~\ref{tab:vs_baseline}, cả ba mô hình học máy vượt mô hình cơ sở tốt nhất ở mọi tầm dự báo và ở cả 5/5 fold. Mức giảm MAE là 12,7--20,0\%, đạt mức mong muốn 10\% ở Bảng~\ref{tab:objectives} với cả ba mô hình.
+
+Random Forest có MAE thấp nhất hoặc ngang thấp nhất ở cả bốn tầm: 0,365 kWh ở $h = 1$ và 0,482--0,495 kWh ở $h \ge 6$. XGBoost gần như ngang Random Forest ở $h \le 12$, chênh lệch không quá 0,006 kWh. Ở $h = 24$, XGBoost chỉ ngang Linear Regression (0,507 kWh) và có độ lệch chuẩn giữa các fold lớn nhất (0,115). Linear Regression kém hai mô hình cây 0,01--0,03 kWh.
+
+Chênh lệch giữa ba mô hình học máy nhỏ hơn độ lệch chuẩn giữa các fold (0,05--0,12 kWh), nên với 5 fold chưa thể kết luận mô hình nào tốt nhất. Ngược lại, chênh lệch giữa mô hình học máy và mô hình cơ sở rõ ràng và nhất quán ở mọi fold.
+
+MAPE của mô hình học máy vẫn ở mức 44--73\% dù MAE dưới 0,51 kWh, do nhiều giờ có điện năng rất nhỏ. Điều này khớp với lý do không dùng MAPE làm chỉ số chính.
+
+\subsection{Biến động giữa các fold}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/mae_theo_fold.pdf}
+    \caption{MAE của từng fold kiểm định với $h = 1$ và $h = 24$}
+    \label{fig:mae_fold}
+\end{figure}
+
+Hình~\ref{fig:mae_fold} cho thấy thứ hạng các mô hình gần như giữ nguyên qua các fold, còn mức sai số thay đổi theo mùa của phần kiểm định. Fold 4 (07--10/2009, chứa tháng 8 tiêu thụ thấp) có MAE thấp nhất. Fold 1 và 2 (mùa đông) thường cao nhất. Ví dụ với Random Forest ở $h = 1$, MAE dao động từ 0,296 kWh ở fold 4 đến 0,409 kWh ở fold 1 (Bảng~\ref{tab:folds_a0}). Độ lệch chuẩn giữa các fold vì vậy chủ yếu phản ánh mức tiêu thụ của từng giai đoạn, không phải sự bất ổn của mô hình.
+
+\subsection{Sai số trên phần huấn luyện và phần kiểm định}
+
+\input{tables/tab_train_val}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/train_val.pdf}
+    \caption{MAE trên phần huấn luyện và phần kiểm định theo tầm dự báo}
+    \label{fig:train_val}
+\end{figure}
+
+Bảng~\ref{tab:train_val} và Hình~\ref{fig:train_val} cho thấy hai hành vi khác nhau.
+
+Random Forest và XGBoost có MAE huấn luyện chỉ 0,24--0,34 kWh, trong khi MAE kiểm định là 0,37--0,51 kWh, gấp 1,4--1,6 lần. Khoảng cách này xuất hiện ở mọi fold và là dấu hiệu quá khớp. Tuy nhiên sai số huấn luyện ở đây là sai số trong mẫu, vốn luôn thấp với mô hình cây vì mỗi lá của Random Forest chỉ cần 5 mẫu. Dấu hiệu này cần được kiểm chứng bằng đường cong kiểm định (Mục~\ref{sec:limitations}).
+
+Linear Regression có sai số huấn luyện (0,41--0,55 kWh) xấp xỉ sai số kiểm định và cao hơn hẳn sai số huấn luyện của mô hình cây. Đây là dấu hiệu chưa khớp: quan hệ tuyến tính không biểu diễn được tương tác giữa lịch và mức tiêu thụ gần đây. Sai số huấn luyện còn hơi lớn hơn sai số kiểm định, vì phần huấn luyện chứa các mùa đông 2006--2008 tiêu thụ cao.
+
+\section{Phân tích lỗi của mô hình ban đầu}
+\label{sec:cv_error}
+
+Phân tích dùng dự báo của mọi mô hình trên phần kiểm định của cả 5 fold, từ 10/2008 đến 12/2009. Các hình trình bày $h = 1$ và $h = 24$, hai đầu của dải tầm dự báo.
+
+\subsection{Sai số theo giờ trong ngày}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/mae_theo_gio.pdf}
+    \caption{MAE kiểm định chéo theo giờ trong ngày của thời điểm mục tiêu}
+    \label{fig:mae_hour}
+\end{figure}
+
+Theo Hình~\ref{fig:mae_hour}, sai số nhỏ nhất vào ban đêm (3 giờ: 0,13--0,16 kWh ở $h = 1$), khi hộ chỉ dùng tải nền. Đỉnh buổi tối 19--21 giờ là vùng khó nhất ở cả hai tầm dự báo. MAE của mô hình học máy ở khung này là 0,56--0,65 kWh với $h = 1$ và 0,71--0,80 kWh với $h = 24$.
+
+Mô hình học máy cải thiện mạnh nhất ở đỉnh buổi sáng 7 giờ với $h = 1$: Naive 0,88 kWh, Random Forest 0,48 kWh, XGBoost 0,44 kWh. Naive lặp lại giá trị lúc 6 giờ còn thấp nên luôn trễ một bước khi tiêu thụ tăng. Mô hình học máy biết từ đặc trưng giờ rằng lúc 7 giờ tiêu thụ thường tăng.
+
+\subsection{Sai số theo tháng}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/mae_theo_thang.pdf}
+    \caption{MAE kiểm định chéo theo tháng của thời điểm mục tiêu}
+    \label{fig:mae_month}
+\end{figure}
+
+Theo Hình~\ref{fig:mae_month}, sai số đi theo mức tiêu thụ: cao nhất vào mùa đông, thấp nhất vào tháng 7--8. Ở $h = 1$, tháng 7 là tháng mô hình học máy không tốt hơn Naive rõ rệt: Naive 0,283 kWh, XGBoost 0,277 kWh, Linear Regression 0,303 kWh. Khi tiêu thụ thấp và đều, giá trị giờ vừa qua đã là dự báo tốt.
+
+Ở $h = 24$, XGBoost có MAE tháng 1 và tháng 12 cùng bằng 0,665 kWh, cao hơn hẳn Random Forest (0,587 và 0,577 kWh). Hai tháng này góp phần làm độ lệch chuẩn giữa các fold của XGBoost lớn hơn.
+
+\subsection{Phần dư và giờ đỉnh}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/phan_du.pdf}
+    \caption{Dự báo so với thực tế và phân bố phần dư của Random Forest với $h = 1$ và $h = 24$}
+    \label{fig:residuals}
+\end{figure}
+
+\input{tables/tab_error_conc}
+
+Trong Hình~\ref{fig:residuals}, các điểm ở vùng điện năng cao nằm dưới đường chéo: mô hình dự báo thấp các giờ đỉnh. Ở $h = 24$, dự báo bị kéo về giá trị trung bình nhiều hơn.
+
+Phân bố phần dư lệch phải (skew 1,09 và 1,13). Phần lớn giờ có phần dư âm nhỏ, tức dự báo hơi cao ở giờ tải nền, với trung vị $-0{,}074$ và $-0{,}128$ kWh. Xen vào đó là một số ít giờ có phần dư dương rất lớn. Trung bình phần dư gần 0 ($-0{,}02$ và $-0{,}04$ kWh), nên mô hình gần như không lệch hệ thống.
+
+Bảng~\ref{tab:error_conc} định lượng mức tập trung của sai số. Ở 5\% giờ tiêu thụ cao nhất (từ 2,81 kWh), ba mô hình dự báo thấp trung bình 1,06--1,15 kWh với $h = 1$ và 1,44--1,63 kWh với $h = 24$. 10\% số giờ có sai số lớn nhất chiếm 30,6--34,5\% tổng sai số tuyệt đối. Sai số chủ yếu đến từ việc không đoán được thời điểm và độ lớn của đỉnh, vốn phụ thuộc vào hành vi khó đoán như bật nhiều thiết bị cùng lúc.
+
+\subsection{Ví dụ một tuần}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/tuan_vi_du.pdf}
+    \caption{Dự báo và giá trị thực trong tuần 02--08/11/2009, thuộc fold kiểm định cuối}
+    \label{fig:week}
+\end{figure}
+
+Hình~\ref{fig:week} minh họa các kết luận trên. Với $h = 1$, các mô hình bám sát đường thực tế nhưng trễ khoảng một giờ ở các lần tăng đột ngột, và không đạt tới đỉnh 4,8 kWh tối 03/11; Random Forest dự báo khoảng 3,2 kWh. Với $h = 24$, dự báo mượt hơn hẳn. Mô hình tái hiện được nhịp tăng buổi tối hằng ngày nhưng gần như bỏ qua các đỉnh riêng lẻ. SNaive168 sao chép nguyên tuần trước nên có những đỉnh không xảy ra trong tuần này.
+
+\subsection{Đặc trưng ảnh hưởng đến dự báo}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/tam_quan_trong.pdf}
+    \caption{Tám đặc trưng quan trọng nhất theo tầm quan trọng hoán vị (mô hình ban đầu, phần kiểm định của fold cuối, 5 lần lặp)}
+    \label{fig:importance}
+\end{figure}
+
+Hình~\ref{fig:importance} là tầm quan trọng hoán vị~\eqref{eq:perm} của các mô hình ban đầu trên phần kiểm định của fold cuối. Cơ chế dự báo thay đổi theo tầm dự báo.
+
+Ở $h = 1$, thông tin về vài giờ vừa qua áp đảo. Với hai mô hình cây, hoán vị $y_t$ làm MAE tăng 0,35--0,37 kWh. Linear Regression chia tầm quan trọng này giữa $y_t$ (0,25 kWh) và trung bình 3 giờ gần nhất (0,16 kWh), vì trung bình này chứa chính $y_t$. Tiếp theo là giờ trong ngày (0,05--0,08 kWh).
+
+Ở $h = 24$, giờ trong ngày quan trọng nhất (0,12--0,18 kWh), tiếp theo là giá trị cùng giờ tuần trước $y_{t+h-168}$ (0,02--0,05 kWh) và ngày trong tuần. Mô hình chủ yếu học hồ sơ tiêu thụ theo giờ và thứ, cộng với giá trị cùng giờ tuần trước. Ở tầm này, $y_t$ và $y_{t+h-24}$ là cùng một giá trị, nên hai đặc trưng chia sẻ tầm quan trọng.
+
+Kết quả khớp với tự tương quan ở Mục~\ref{sec:correlation}: giá trị gần nhất quyết định dự báo ngắn hạn, còn chu kỳ ngày và tuần quyết định dự báo xa hơn. Ở $h = 1$, tầm quan trọng gần như dồn hết vào $y_t$, nên mô hình thiếu thông tin về nguyên nhân của các thay đổi đột ngột.
+
+\section{Phân tích hạn chế}
+\label{sec:limitations}
+
+\subsection{Đường cong học tập}
+Ở mỗi fold, mô hình được huấn luyện trên $n$ giờ gần nhất trước phần kiểm định, giữ nguyên khoảng đệm 168 giờ, với $n$ từ 1.000 đến khoảng 15.500 giờ, tức cỡ phần huấn luyện của fold nhỏ nhất. Cấu hình giữ nguyên như bước A0 (Hình~\ref{fig:learning_curve}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/duong_cong_hoc_tap.pdf}
+    \caption{Đường cong học tập (trung bình qua 5 fold; vùng mờ là $\pm$ một độ lệch chuẩn của MAE kiểm định)}
+    \label{fig:learning_curve}
+\end{figure}
+
+Ba mô hình cho ba hành vi khác nhau. Với Linear Regression, sai số huấn luyện tăng dần (0,340 lên 0,400 kWh ở $h = 1$) và gặp sai số kiểm định từ khoảng 8.000 mẫu, ở mức cao hơn mô hình cây. Đây là dạng điển hình của mô hình chưa khớp: thêm dữ liệu không giúp được nhiều vì mô hình thiếu khả năng biểu diễn.
+
+Với Random Forest, sai số trong mẫu gần như không đổi (0,22--0,24 kWh ở $h = 1$), vì mỗi cây luôn khớp sát dữ liệu của nó. Sai số kiểm định giảm khi tăng dữ liệu: 0,416 xuống 0,366 kWh ở $h = 1$ và 0,565 xuống 0,497 kWh ở $h = 24$.
+
+Với XGBoost và 1.000 mẫu, sai số trong mẫu chỉ 0,034 kWh trong khi sai số kiểm định là 0,444 kWh ở $h = 1$. Với ít dữ liệu, 400 cây độ sâu 6 gần như học thuộc dữ liệu. Khoảng cách thu hẹp dần khi tăng dữ liệu.
+
+Với hai mô hình cây, sai số kiểm định giảm nhanh đến khoảng 8.000 mẫu rồi gần như đi ngang. Ở $h = 24$, từ 8.000 đến 15.500 mẫu, Random Forest chỉ giảm từ 0,499 xuống 0,497 kWh và XGBoost từ 0,512 xuống 0,509 kWh. Thêm dữ liệu cùng loại vì vậy khó cải thiện đáng kể; mô hình cần thông tin mới.
+
+\subsection{Đường cong kiểm định}
+Để kiểm chứng dấu hiệu quá khớp ở Bảng~\ref{tab:train_val}, nhóm thay đổi siêu tham số điều khiển độ phức tạp của mô hình cây: số mẫu tối thiểu ở lá của Random Forest từ 1 đến 200 và độ sâu tối đa của XGBoost từ 2 đến 10. Mỗi giá trị chạy đủ 5 fold (Hình~\ref{fig:validation_curve}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/duong_cong_kiem_dinh.pdf}
+    \caption{Đường cong kiểm định theo độ phức tạp của mô hình cây (trung bình $\pm$ độ lệch chuẩn qua 5 fold)}
+    \label{fig:validation_curve}
+\end{figure}
+
+Khi độ phức tạp tăng, sai số trong mẫu giảm mạnh. Ở $h = 1$, Random Forest giảm từ 0,405 xuống 0,142 kWh và XGBoost từ 0,386 xuống 0,077 kWh. Sai số kiểm định gần như không đổi. Random Forest đạt 0,365--0,372 kWh với 1 đến 50 mẫu ở lá, thấp nhất ở 5--10 mẫu, và chỉ tăng rõ khi cây quá đơn giản (0,390 kWh với 200 mẫu). XGBoost đạt 0,364--0,376 kWh với độ sâu từ 2 đến 10, thấp nhất ở độ sâu 4. Ở $h = 24$, đường kiểm định còn phẳng hơn.
+
+Như vậy khoảng cách giữa sai số trong mẫu và sai số kiểm định chủ yếu do cách đo trong mẫu của mô hình cây, không phải quá khớp gây hại. Giảm độ phức tạp không làm sai số kiểm định giảm, và cấu hình ban đầu đã nằm gần đáy của đường kiểm định. Cải tiến vì vậy cần đến từ thông tin mới hơn là từ điều chuẩn mạnh hơn.
+
+\subsection{Hạn chế và giải pháp}
+Kết hợp hai đường cong với phân tích lỗi ở Mục~\ref{sec:cv_error}, nhóm tổng hợp các hạn chế và giải pháp ở Bảng~\ref{tab:limits}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Hạn chế của mô hình ban đầu và giải pháp}
+    \label{tab:limits}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.4cm}|}
+        \hline
+        \textbf{Hạn chế} & \textbf{Bằng chứng} & \textbf{Giải pháp} \\ \hline
+        Không biết thiết bị nào đang chạy, dự báo thấp các giờ đỉnh & 5\% giờ cao nhất bị dự báo thấp 1,06--1,63 kWh (Bảng~\ref{tab:error_conc}); ở $h = 1$, $y_t$ áp đảo tầm quan trọng (Hình~\ref{fig:importance}) & Thêm điện năng của ba công tơ phụ tại $t$ và $t-1$ \\ \hline
+        Không phân biệt ngày lễ với ngày thường & Đặc trưng thứ coi ngày lễ giữa tuần như ngày làm việc & Thêm cờ ngày lễ và ngày liền kề \\ \hline
+        Siêu tham số chọn theo giá trị phổ biến & Chưa được kiểm chứng & Tìm kiếm ngẫu nhiên trên cùng 5 fold \\ \hline
+        Linear Regression chưa khớp & Hai đường cong học tập gặp nhau ở mức sai số cao (Hình~\ref{fig:learning_curve}) & Thử Ridge để kiểm chứng; dự kiến không giúp vì vấn đề là độ chệch \\ \hline
+        Random Forest và XGBoost sai số gần nhau & Chênh lệch MAE không quá 0,013 kWh (Bảng~\ref{tab:cv_summary}) & Thử tổ hợp Voting \\ \hline
+        Thêm dữ liệu cùng loại không giúp & Sai số kiểm định đi ngang từ khoảng 8.000 mẫu & Ưu tiên thêm đặc trưng thay vì thêm mẫu \\ \hline
+    \end{tabularx}
+\end{table}
+
+Quá khớp của mô hình cây không được đưa vào bảng, vì đường cong kiểm định không xác nhận nó.
+
+\section{Kết quả cải tiến đặc trưng}
+\label{sec:feat_improve}
+
+Để tách riêng tác động của dữ liệu, cấu hình được giữ như bước A0, chỉ đổi bộ đặc trưng. Bảng~\ref{tab:feat_delta} và Hình~\ref{fig:feat} so sánh các bộ đặc trưng với BASE.
+
+\input{tables/tab_feat_delta}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/cai_tien_dac_trung.pdf}
+    \caption{Thay đổi MAE kiểm định chéo khi thêm đặc trưng so với bộ BASE (âm là tốt hơn)}
+    \label{fig:feat}
+\end{figure}
+
+Đặc trưng công tơ phụ giúp rõ ở $h = 1$. XGBoost giảm MAE 8,0\% (0,366 xuống 0,336 kWh), Random Forest 3,8\%, Linear Regression 1,5\%, và cả ba tốt hơn ở 5/5 fold. Một chu trình giặt hay đun nước thường kéo dài quá một giờ, nên biết thiết bị nào đang chạy giúp đoán giờ kế tiếp.
+
+Ở $h \ge 6$, tác động nhỏ, từ $-1{,}6\%$ đến $+0{,}1\%$. Linear Regression vẫn cải thiện nhẹ ở 4--5/5 fold. Với hai mô hình cây, kết quả không nhất quán qua các fold (2--4/5), vì trạng thái thiết bị cách sáu giờ trở lên không còn liên quan đến giờ mục tiêu.
+
+Đặc trưng ngày lễ gần như không có tác động, từ $-0{,}9\%$ đến $+0{,}6\%$, và số fold cải thiện không có xu hướng. Tập huấn luyện chỉ có 32 ngày lễ (768 giờ), quá ít để mô hình học được một kiểu tiêu thụ riêng. Hộ này cũng có thể không thay đổi thói quen nhiều vào ngày lễ.
+
+Theo quy tắc chọn đã chốt, bộ SUB được dùng cho các bước sau với MAE trung bình 0,4598 kWh, so với 0,4600 của ALL, 0,4652 của HOL và 0,4658 của BASE.
+
+\section{Tối ưu siêu tham số}
+\label{sec:tuning}
+
+Siêu tham số của Random Forest và XGBoost được tìm bằng tìm kiếm ngẫu nhiên, lần lượt 20 và 30 cấu hình; của Ridge bằng tìm kiếm lưới trên 11 giá trị $\alpha$ (Bảng~\ref{tab:algorithms}). Tìm kiếm theo~\eqref{eq:hpo} với $K = 5$ và chỉ số MAE, trên chính 5 fold và tập mẫu dùng chung ở các mục trước, nên điểm tìm kiếm trùng với điểm của quy trình kiểm định chéo. Toàn bộ tìm kiếm cho bốn tầm dự báo chạy khoảng 30 phút trên máy 16 luồng. Bảng~\ref{tab:best_params} liệt kê cấu hình tốt nhất trên bộ SUB.
+
+\input{tables/tab_best_params}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/tim_kiem.pdf}
+    \caption{MAE kiểm định tốt nhất theo số cấu hình đã thử (đường chấm là cấu hình ban đầu trên cùng bộ đặc trưng)}
+    \label{fig:search}
+\end{figure}
+
+Mức cải thiện so với cấu hình ban đầu trên cùng bộ đặc trưng là nhỏ. Random Forest giảm 0,001--0,003 kWh. XGBoost giảm 0,003 kWh ở $h = 1$ đến 0,014 kWh ở $h = 24$ (từ 0,506 xuống 0,492 kWh). Các mức này đều nhỏ hơn độ lệch chuẩn giữa các fold (0,05--0,11 kWh).
+
+Hình~\ref{fig:search} cho thấy phần lớn mức cải thiện đạt được trong khoảng năm lần thử đầu. Các cấu hình tìm thấy muộn hơn chỉ tốt hơn thêm dưới 0,002 kWh, nên mở rộng ngân sách tìm kiếm khó cải thiện đáng kể. Điều này khớp với đường cong kiểm định phẳng ở Hình~\ref{fig:validation_curve}.
+
+Ridge chọn $\alpha = 0{,}01$, đầu dưới của lưới, với $h \ge 6$. Ở $h = 1$, Ridge chọn $\alpha = 10$ nhưng MAE chỉ khác Linear Regression 0,0003 kWh. Kết quả xác nhận điều chuẩn không giúp mô hình tuyến tính vốn chưa khớp.
+
+Một số giá trị tối ưu nằm ở biên không gian tìm kiếm, như độ sâu 8 của XGBoost và tỉ lệ đặc trưng 1,00 của Random Forest ở $h = 1$. Vì chênh lệch giữa các cấu hình tốt rất nhỏ, nhóm không mở rộng thêm không gian. Điểm kiểm định chéo của cấu hình được chọn hơi lạc quan, vì chính các fold này được dùng để chọn nó~\cite{bischl2023hyperparameter}; ước lượng không bị ảnh hưởng bởi lựa chọn là kết quả trên tập kiểm tra.
+
+\section{So sánh các bước cải tiến}
+\label{sec:ablation}
+
+Bảng~\ref{tab:ablation} và Hình~\ref{fig:ablation} tổng hợp kết quả qua bốn bước. Mọi bước dùng cùng dữ liệu, cùng 5 fold và cùng tập mẫu, nên các dòng so sánh được trực tiếp với nhau. Kết quả từng fold ở Bảng~\ref{tab:folds_steps}.
+
+\input{tables/tab_ablation}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/ablation.pdf}
+    \caption{MAE kiểm định chéo qua từng bước cải tiến (trung bình $\pm$ độ lệch chuẩn qua 5 fold)}
+    \label{fig:ablation}
+\end{figure}
+
+Ở $h = 1$, cải tiến lớn nhất đến từ đặc trưng công tơ phụ. MAE tốt nhất giảm từ 0,365 kWh (Random Forest, A0) xuống 0,334 kWh (XGBoost, A2), tức 8,6\%. Với XGBoost, bước thêm đặc trưng đóng góp 0,029 kWh, còn bước tối ưu thêm 0,003 kWh. XGBoost A2 tốt hơn XGBoost A0 ở cả 5/5 fold.
+
+Ở $h \ge 6$, cải tiến nhỏ. MAE tốt nhất giảm 1,6\% ở $h = 6$ và $h = 12$ nhờ XGBoost đã tối ưu, và 0,9\% ở $h = 24$ nhờ Voting; riêng XGBoost đã tối ưu giảm 0,7\% ở $h = 24$. Các mức này nhỏ hơn độ lệch chuẩn giữa các fold, dù XGBoost A2 vẫn tốt hơn XGBoost A0 ở 3--5/5 fold.
+
+Ridge cho MAE trùng Linear Regression cùng bộ đặc trưng đến bốn chữ số thập phân ở $h \ge 6$. Kết quả xác nhận mô hình tuyến tính bị giới hạn bởi độ chệch.
+
+Voting không tốt hơn mô hình đơn tốt nhất một cách có ý nghĩa. Ở $h = 1$, Voting kém XGBoost (0,337 so với 0,334 kWh) vì Random Forest yếu hơn rõ rệt và kéo trung bình lên. Ở $h = 24$, Voting chỉ tốt hơn XGBoost 0,001 kWh.
+
+\section{Mô hình cuối và đánh giá trên tập kiểm tra}
+\label{sec:test}
+
+\subsection{Lựa chọn mô hình cuối}
+Theo quy tắc chọn đã chốt, XGBoost đã tối ưu với bộ SUB được chọn ở cả bốn tầm dự báo, với MAE kiểm định chéo 0,334; 0,474; 0,480 và 0,492 kWh. Voting chỉ tốt hơn ở $h = 24$, với mức 0,2\%, dưới ngưỡng 1\%.
+
+Các yếu tố đánh đổi khác cũng ủng hộ lựa chọn này. Về thời gian, XGBoost huấn luyện nhanh nhất trong các mô hình cây: 0,5--1,5 giây mỗi fold, so với 3,3--5,7 giây của Random Forest và 3,8--7,3 giây của Voting ở bước A2, A3 (Bảng~\ref{tab:fit_time}). Về độ ổn định, độ lệch chuẩn giữa các fold của XGBoost ở $h \ge 6$ (0,084--0,098 kWh) lớn hơn Random Forest (0,078--0,079 kWh) một chút. Về khả năng diễn giải, hai mô hình cây tương đương; Ridge dễ diễn giải nhất nhưng MAE cao hơn XGBoost 0,013--0,045 kWh.
+
+Cấu hình cuối được ghi ra file trước khi dùng tập kiểm tra (Phụ lục~\ref{app:env}).
+
+\subsection{Kết quả trên tập kiểm tra}
+Mỗi mô hình được huấn luyện lại trên toàn bộ tập huấn luyện (nhãn đến 31/12/2009) với cấu hình đã chốt, rồi dự báo các giờ của năm 2010, từ 01/01 đến 26/11/2010. Mỗi tầm dự báo có 7.227 giờ thuộc tập mẫu dùng chung. Để thấy tác động của toàn bộ quá trình cải tiến, Bảng~\ref{tab:test} gồm cả mô hình cơ sở và mô hình ban đầu.
+
+\input{tables/tab_test}
+
+\input{tables/tab_cv_test}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/test_so_sanh.pdf}
+    \caption{MAE trên tập kiểm tra năm 2010 của các mô hình}
+    \label{fig:test_compare}
+\end{figure}
+
+Mô hình cuối vượt mọi mô hình cơ sở ở cả bốn tầm dự báo (Bảng~\ref{tab:cv_test}, Hình~\ref{fig:test_compare}). MAE là 0,313 kWh ở $h = 1$ và 0,434--0,441 kWh ở $h \ge 6$, thấp hơn 23--25\% so với mô hình cơ sở được chọn trên kiểm định chéo. So với mô hình cơ sở tốt nhất trên chính tập kiểm tra (SNaive24, 0,556 kWh ở $h \ge 6$), mức giảm vẫn là 20,6--21,8\%. Mức mong muốn 10\% vì vậy đạt được cả trên tập kiểm tra. RMSE và MAPE đầy đủ ở Bảng~\ref{tab:test_full}.
+
+Thứ hạng giữa hai mô hình cơ sở mùa vụ đảo ngược so với kiểm định chéo: SNaive24 tốt hơn SNaive168 trên năm 2010. Chênh lệch nhỏ giữa hai mô hình này vì vậy không ổn định qua các giai đoạn.
+
+Thứ hạng các mô hình học máy giữ nguyên như trên kiểm định chéo. XGBoost đã tối ưu tốt nhất ở mọi $h$, Voting sát sau, Ridge gần như bằng Linear Regression. So với Random Forest A0, mô hình cuối giảm MAE 6,9\% ở $h = 1$ (0,336 xuống 0,313 kWh) và 0,9--1,6\% ở $h \ge 6$, khớp với kết luận của Bảng~\ref{tab:ablation}.
+
+\subsection{So sánh với kiểm định chéo và độ ổn định}
+MAE trên tập kiểm tra thấp hơn MAE kiểm định chéo: 0,313 so với 0,334 kWh ở $h = 1$, và 0,441 so với 0,492 kWh ở $h = 24$. Đây không phải dấu hiệu rò rỉ, vì mô hình cơ sở cũng thấp hơn tương tự: Naive 0,408 so với 0,440 kWh, SNaive168 0,577 so với 0,602 kWh. Năm 2010 có mức tiêu thụ trung bình thấp hơn (1,055 so với 1,120 kWh ở phần kiểm định của 5 fold) nên dễ dự báo hơn. Mô hình cuối cũng được huấn luyện trên nhiều dữ liệu hơn mọi fold.
+
+Huấn luyện lại mô hình cuối với 5 seed khác nhau cho MAE trên tập kiểm tra dao động rất nhỏ, độ lệch chuẩn 0,0004--0,0008 kWh (Bảng~\ref{tab:seeds}). Biến động do tính ngẫu nhiên của thuật toán nhỏ hơn nhiều so với chênh lệch giữa các mô hình và so với biến động giữa các fold.
+
+\section{Phân tích lỗi trên tập kiểm tra}
+\label{sec:test_error}
+
+\subsection{Sai số theo giờ và theo tháng}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/test_theo_gio_thang.pdf}
+    \caption{MAE trên tập kiểm tra theo giờ trong ngày và theo tháng của thời điểm mục tiêu}
+    \label{fig:test_hour_month}
+\end{figure}
+
+Theo Hình~\ref{fig:test_hour_month}, mẫu sai số giống kiểm định chéo. Sai số thấp nhất lúc 3--4 giờ sáng (khoảng 0,12 kWh ở $h = 1$) và cao nhất lúc 19--21 giờ (0,45--0,50 kWh ở $h = 1$; 0,61--0,65 kWh ở $h = 24$). Ở $h = 1$, mô hình cuối giảm sai số mạnh nhất lúc 7 giờ sáng so với Naive (0,820 xuống 0,377 kWh). Ở $h = 24$, mức giảm mạnh nhất ở buổi tối so với SNaive168, ví dụ lúc 21 giờ từ 0,885 xuống 0,652 kWh.
+
+Theo tháng, sai số cao nhất vào tháng 1 và thấp nhất vào tháng 8. Tháng 8 là trường hợp mô hình cuối kém một mô hình cơ sở ở mọi $h \ge 6$: SNaive24 có MAE 0,188 kWh, còn mô hình cuối 0,229--0,253 kWh. Ở $h = 1$, mô hình cuối vẫn tốt hơn Naive (0,148 so với 0,199 kWh).
+
+Tháng 8 tiêu thụ thấp và đều, trung bình 0,51 kWh mỗi giờ được đánh giá. Lặp lại ngày hôm trước vì vậy đã rất tốt. Mô hình học từ cả năm nên kéo dự báo về mức tiêu thụ chung cao hơn; ở $h = 24$, dự báo cao trung bình 0,06 kWh trong tháng này.
+
+\subsection{Sai số ở các giờ đỉnh}
+Ở 5\% giờ tiêu thụ cao nhất của năm 2010 (từ 2,57 kWh), mô hình cuối dự báo thấp trung bình 0,90 kWh ở $h = 1$ và 1,32 kWh ở $h = 24$. Mức này ít hơn 1,06--1,63 kWh của mô hình ban đầu trên kiểm định chéo (Bảng~\ref{tab:error_conc}) nhưng vẫn đáng kể. 10\% số giờ sai nhiều nhất chiếm khoảng 31--35\% tổng sai số tuyệt đối.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/test_tuan_vi_du.pdf}
+    \caption{Dự báo của mô hình cuối và giá trị thực trong tuần 01--07/02/2010}
+    \label{fig:test_week}
+\end{figure}
+
+Hình~\ref{fig:test_week} minh họa một tuần của tập kiểm tra. Với $h = 1$, mô hình cuối bắt kịp nhiều lần tăng đột ngột sớm hơn Naive, nhưng đỉnh lớn nhất tuần (4,52 kWh lúc 21 giờ ngày 03/02/2010) chỉ được dự báo 2,53 kWh. Với $h = 24$, dự báo là một đường trơn tái hiện nhịp tăng buổi sáng và buổi tối hằng ngày nhưng không đoán được các đỉnh riêng lẻ.
+
+\section{Thảo luận}
+\label{sec:discussion}
+
+\subsection{Mô hình tuyến tính và mô hình cây}
+Điện năng phụ thuộc vào tương tác giữa giờ, thứ, tháng và mức tiêu thụ gần đây: cùng là 20 giờ nhưng mùa đông và mùa hè khác nhau. Mô hình tuyến tính chỉ cộng các tác động riêng lẻ nên chưa khớp. Ridge không cải thiện được vì vấn đề nằm ở độ chệch chứ không ở phương sai. Lợi thế của mô hình cây rõ nhất ở đỉnh buổi sáng và buổi tối, nơi tương tác giữa giờ và mức tiêu thụ trước đó mạnh nhất.
+
+\subsection{Lợi thế so với mô hình cơ sở theo tầm dự báo}
+Mức giảm MAE của Random Forest so với mô hình cơ sở tốt nhất là 17--20\% ở mọi $h$, nhưng vì những lý do khác nhau. Ở $h = 1$, mô hình cải thiện so với Naive nhờ biết giờ trong ngày, nên không bị trễ một bước ở các lần tăng đột ngột. Ở $h \ge 6$, mô hình cải thiện so với SNaive168 nhờ kết hợp nhiều chu kỳ thay vì sao chép một tuần duy nhất.
+
+\subsection{Hiệu quả của cải tiến theo tầm dự báo}
+Đường cong kiểm định cho thấy mô hình cây không bị giới hạn bởi phương sai, nên tối ưu siêu tham số chỉ cải thiện rất ít; mô hình chỉ tốt hơn khi có thông tin mới. Trạng thái thiết bị chỉ có giá trị trong vài giờ, nên giúp rõ ở $h = 1$ nhưng gần như không giúp ở $h \ge 6$. Ở các tầm xa, mô hình chủ yếu dựa vào hồ sơ tiêu thụ theo giờ và thứ. Phần sai số còn lại đến từ hành vi sinh hoạt mà dữ liệu điện năng của một hộ không chứa.
+
+\subsection{Tổ hợp mô hình}
+Theo phân tích ở Mục~\ref{sec:models_theory}, lấy trung bình giảm phương sai sai số càng ít khi sai số của các mô hình thành phần càng tương quan. Wang và cộng sự~\cite{wang2023forecast} cũng lưu ý rằng khi các mô hình thành phần được xây dựng tương tự nhau trên cùng một tập thông tin, kết hợp khó cải thiện độ chính xác. Random Forest và XGBoost dùng cùng đặc trưng, cùng học các quan hệ dạng cây và cùng dự báo thấp các giờ đỉnh với mức gần nhau (Bảng~\ref{tab:error_conc}). Lấy trung bình vì vậy không bù được phần lỗi chung này. Nhóm chưa đo trực tiếp mức tương quan giữa sai số của hai mô hình.
+
+\subsection{Ý nghĩa thực tế}
+Với mức tiêu thụ trung bình khoảng 1,06 kWh mỗi giờ trong năm 2010, sai số 0,31 kWh ở $h = 1$ và khoảng 0,44 kWh ở $h = 24$ đủ để dự báo hồ sơ tiêu thụ trong ngày, gồm giờ thấp điểm và các giờ cao điểm buổi sáng, buổi tối. Mức sai số này chưa đủ để dự báo chính xác độ lớn của từng đỉnh tiêu thụ.

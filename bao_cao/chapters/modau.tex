@@ -1,0 +1,10 @@
+\unnumberedchapter{MỞ ĐẦU}
+\label{chap:introduction}
+
+Dự báo phụ tải điện là bài toán quan trọng và được nghiên cứu nhiều trong lĩnh vực dự báo năng lượng~\cite{hong2020energy}. Ở cấp hộ gia đình, điện năng tiêu thụ biến động mạnh theo giờ trong ngày, ngày trong tuần và theo mùa, vì phụ thuộc trực tiếp vào thói quen sinh hoạt. Biết trước mức tiêu thụ trong vài giờ tới giúp người dùng chủ động sử dụng điện.
+
+Bài toán này có ba khó khăn. Chuỗi điện năng của một hộ có nhiều đỉnh đột biến do bật nhiều thiết bị cùng lúc, khó đoán trước. Các quan sát phụ thuộc lẫn nhau theo thời gian, nên nếu chia dữ liệu hay tạo đặc trưng không cẩn thận, thông tin tương lai sẽ lọt vào mô hình và kết quả đẹp hơn thực tế. Dữ liệu thực tế còn có những khoảng thiếu kéo dài nhiều ngày.
+
+Vì vậy nhóm chọn đề tài ``Dự báo điện năng tiêu thụ của hộ gia đình dựa trên dữ liệu đo theo thời gian'', dùng bộ dữ liệu công khai Individual Household Electric Power Consumption của UCI~\cite{hebrail2006uci}. Nhóm chuyển bài toán dự báo thành hồi quy có giám sát bằng đặc trưng trễ, cửa sổ trượt và đặc trưng lịch, rồi so sánh Linear Regression, Random Forest và XGBoost với các mô hình cơ sở naive và seasonal naive ở bốn tầm dự báo 1, 6, 12 và 24 giờ. Mọi lựa chọn được đưa ra bằng kiểm định chéo giữ thứ tự thời gian; năm 2010 được giữ riêng làm tập kiểm tra và chỉ dùng một lần ở cuối.
+
+Báo cáo gồm ba chương. Chương~\ref{chap:theory} trình bày cơ sở lý thuyết về học máy và dự báo chuỗi thời gian. Chương~\ref{chap:method} trình bày bài toán, dữ liệu, cách xử lý, các đặc trưng, mô hình và quy trình thực nghiệm. Chương~\ref{chap:results} trình bày kết quả của mô hình ban đầu, các bước cải tiến, mô hình cuối trên tập kiểm tra và phân tích lỗi.

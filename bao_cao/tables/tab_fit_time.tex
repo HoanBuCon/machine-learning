@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\caption{Thời gian huấn luyện trung bình mỗi fold (giây)}
+\label{tab:fit_time}
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Mô hình} & \textbf{$h = 1$} & \textbf{$h = 6$} & \textbf{$h = 12$} & \textbf{$h = 24$} \\
+\hline
+Linear Regression (A0) & 0{,}08 & 0{,}09 & 0{,}09 & 0{,}08 \\ \hline
+Random Forest (A0) & 2{,}57 & 2{,}70 & 2{,}66 & 2{,}64 \\ \hline
+XGBoost (A0) & 0{,}70 & 0{,}68 & 0{,}68 & 0{,}69 \\ \hline
+Linear Regression (A1) & 0{,}10 & 0{,}10 & 0{,}10 & 0{,}10 \\ \hline
+Random Forest (A1) & 2{,}97 & 3{,}18 & 3{,}06 & 3{,}03 \\ \hline
+XGBoost (A1) & 0{,}84 & 0{,}81 & 0{,}80 & 0{,}79 \\ \hline
+Ridge (A2) & 0{,}09 & 0{,}08 & 0{,}08 & 0{,}08 \\ \hline
+Random Forest (A2) & 5{,}73 & 3{,}80 & 3{,}65 & 3{,}30 \\ \hline
+XGBoost (A2) & 1{,}54 & 0{,}47 & 1{,}42 & 0{,}48 \\ \hline
+Voting (A3) & 7{,}34 & 4{,}27 & 5{,}08 & 3{,}83 \\ \hline
+\end{tabular}
+\end{table}

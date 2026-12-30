@@ -7,3 +7,6 @@ __pycache__/
 # Dữ liệu lớn: không đưa lên Git (tải bằng link UCI hoặc lưu cục bộ)
 data/raw/
 data/processed/
+
+# Mô hình đã lưu: sinh lại bằng scripts/luu_mo_hinh.py
+mo_hinh/

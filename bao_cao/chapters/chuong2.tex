@@ -1,0 +1,442 @@
+\chapter{XỬ LÝ DỮ LIỆU VÀ XÂY DỰNG MÔ HÌNH DỰ BÁO ĐIỆN NĂNG}
+\label{chap:method}
+
+\section{Phát biểu bài toán}
+\label{sec:problem}
+
+\subsection{Bài toán học máy}
+Đề tài dự báo điện năng tiêu thụ trong một giờ của một hộ gia đình từ dữ liệu đo trong quá khứ. Bảng~\ref{tab:problem} cụ thể hóa bài toán.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Phát biểu bài toán học máy}
+    \label{tab:problem}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
+        Loại bài toán & Học có giám sát, hồi quy \\ \hline
+        Đơn vị mẫu & Một cặp (thời điểm gốc $t$ theo giờ, tầm dự báo $h$). Ví dụ: lúc 20:00 ngày 03/02/2009, dùng dữ liệu đến 20:00 để dự báo điện năng của giờ 21:00 ($h = 1$) \\ \hline
+        Đầu ra & $y_{t+h}$: điện năng tiêu thụ trong giờ $t+h$ (kWh) \\ \hline
+        Đầu vào & Thông tin biết được tại $t$: điện năng các giờ trước, thống kê cửa sổ trượt, điện năng của các công tơ phụ và lịch của thời điểm mục tiêu (Mục~\ref{sec:features}) \\ \hline
+        Tầm dự báo & $h \in \{1, 6, 12, 24\}$ giờ, mỗi $h$ một mô hình (chiến lược trực tiếp) \\ \hline
+        Số mẫu có nhãn & Huấn luyện (nhãn trước 01/01/2010): 26.523 ($h=1$) đến 26.500 ($h=24$); kiểm tra (năm 2010): 7.620 \\ \hline
+    \end{tabularx}
+\end{table}
+
+Bốn tầm dự báo được chọn để phủ các mức tự tương quan khác nhau của chuỗi. Tầm $h = 1$ ứng với dự báo giờ kế tiếp. Tầm $h = 24$ ứng với dự báo cùng giờ của ngày hôm sau. Hai tầm 6 và 12 giờ nằm ở vùng tự tương quan thấp nhất (Mục~\ref{sec:correlation}).
+
+\subsection{Mục tiêu và tiêu chí thành công}
+Bảng~\ref{tab:objectives} chuyển mục tiêu thực tế thành mục tiêu học máy và chỉ số đo.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Mục tiêu và chỉ số đánh giá}
+    \label{tab:objectives}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Mục tiêu thực tế} & \textbf{Mục tiêu học máy} & \textbf{Chỉ số và mức kết quả} \\ \hline
+        Biết trước mức tiêu thụ trong 1--24 giờ tới & Dự báo $y_{t+h}$ với sai số tuyệt đối nhỏ & MAE. Mức mong muốn do nhóm đặt: giảm ít nhất 10\% so với mô hình cơ sở tốt nhất trên kiểm định chéo, ở mọi $h$ \\ \hline
+        Không bỏ sót giờ cao điểm & Hạn chế sai số lớn & RMSE; sai số theo giờ trong ngày và ở các giờ đỉnh \\ \hline
+        Dễ trình bày cho người dùng & Có thước đo tương đối & MAPE, chỉ để tham khảo \\ \hline
+        Kết quả tin cậy & Đánh giá không rò rỉ, ổn định & Trung bình $\pm$ độ lệch chuẩn qua 5 fold; tập kiểm tra chỉ dùng một lần ở cuối \\ \hline
+    \end{tabularx}
+\end{table}
+
+MAE là chỉ số chính vì có đơn vị kWh và ít bị các giờ đỉnh chi phối hơn RMSE. Nhãn lệch phải với một số ít giờ rất cao (Mục~\ref{sec:label}); nếu chọn theo RMSE, mô hình được ưu tiên vì xử lý vài giờ đỉnh chứ không vì dự báo tốt phần lớn các giờ. MAPE không dùng làm chỉ số chính vì nhãn nhỏ nhất chỉ 0,124 kWh, khiến sai số phần trăm bị phóng đại ở các giờ tải nền~\cite{hyndman2006another}.
+
+Mức mong muốn 10\% do nhóm tự đặt trước khi huấn luyện. Mốc so sánh là mô hình cơ sở tốt nhất ở từng tầm dự báo, chọn trên kiểm định chéo, chứ không phải một mô hình cơ sở cố định.
+
+\section{Dữ liệu}
+\label{sec:dataset}
+
+\subsection{Nguồn dữ liệu}
+Bảng~\ref{tab:source} tóm tắt thông tin bộ dữ liệu. Dữ liệu có giấy phép CC BY 4.0, cho phép sử dụng và chia sẻ với điều kiện ghi nguồn.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Thông tin bộ dữ liệu}
+    \label{tab:source}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Thuộc tính} & \textbf{Giá trị} \\ \hline
+        Tên, nguồn & Individual Household Electric Power Consumption, UCI Machine Learning Repository~\cite{hebrail2006uci} \\ \hline
+        DOI, giấy phép & 10.24432/C58K54; Creative Commons Attribution 4.0 \\ \hline
+        Đối tượng đo & Một hộ gia đình ở Sceaux (cách Paris khoảng 7 km, Pháp) \\ \hline
+        Thời gian, tần suất & 16/12/2006 17:24 đến 26/11/2010 21:02; mỗi phút một bản ghi \\ \hline
+        Quy mô & 2.075.259 dòng $\times$ 9 cột (2 cột thời gian, 7 biến đo); tệp văn bản phân tách bằng dấu chấm phẩy \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsection{Từ điển dữ liệu}
+Bảng~\ref{tab:dictionary} mô tả các cột của dữ liệu gốc. Ý nghĩa và đơn vị lấy theo mô tả của UCI; miền giá trị do nhóm đo trên dữ liệu. UCI ghi đơn vị công suất phản kháng là kilowatt; về vật lý, đơn vị đúng là kvar nên báo cáo dùng kvar.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Từ điển dữ liệu}
+    \label{tab:dictionary}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{3.3cm}|}
+        \hline
+        \textbf{Cột} & \textbf{Ý nghĩa} & \textbf{Đơn vị} & \textbf{Miền giá trị; vai trò} \\ \hline
+        \code{Date}, \code{Time} & Ngày và giờ đo & & Chỉ mục thời gian \\ \hline
+        \code{Global_active_power} & Công suất tác dụng trung bình phút của cả hộ & kW & 0,076--11,122; nguồn của nhãn \\ \hline
+        \code{Global_reactive_power} & Công suất phản kháng & kvar & 0--1,390; không dùng \\ \hline
+        \code{Voltage} & Điện áp & V & 223,20--254,15; không dùng \\ \hline
+        \code{Global_intensity} & Cường độ dòng điện & A & 0,2--48,4; loại bỏ (rò rỉ) \\ \hline
+        \code{Sub_metering_1} & Khu bếp: máy rửa bát, lò nướng, lò vi sóng & Wh/phút & 0--88; đặc trưng trễ \\ \hline
+        \code{Sub_metering_2} & Phòng giặt: máy giặt, máy sấy, tủ lạnh, đèn & Wh/phút & 0--80; đặc trưng trễ \\ \hline
+        \code{Sub_metering_3} & Bình nước nóng và điều hòa & Wh/phút & 0--31; đặc trưng trễ \\ \hline
+    \end{tabularx}
+\end{table}
+
+Khi đọc tệp gốc mà không khai báo giá trị thiếu, sáu cột số từ \code{Global_active_power} đến \code{Sub_metering_2} bị đọc thành chuỗi vì chứa ký tự ``?'', tổng cộng 155.874 ký tự. Riêng \code{Sub_metering_3} để trống ô nên vẫn là số. Nhóm đọc lại dữ liệu, khai báo ``?'' và ô trống là giá trị thiếu, ép kiểu số thực và ghép hai cột thời gian thành chỉ mục.
+
+\section{Khảo sát dữ liệu}
+\label{sec:eda}
+
+\subsection{Thống kê mô tả}
+Bảng~\ref{tab:describe} là thống kê mô tả của bảy biến đo theo phút.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Thống kê mô tả bảy biến đo theo phút (2.049.280 giá trị đo mỗi biến)}
+    \label{tab:describe}
+    \small
+    \begin{tabular}{|l|r|r|r|r|r|r|r|}
+        \hline
+        \textbf{Biến} & \textbf{TB} & \textbf{ĐLC} & \textbf{Min} & \textbf{Trung vị} & \textbf{Max} & \textbf{Skew} & \textbf{\% bằng 0} \\ \hline
+        GAP (kW) & 1,092 & 1,057 & 0,076 & 0,602 & 11,122 & 1,79 & 0 \\ \hline
+        Reactive (kvar) & 0,124 & 0,113 & 0 & 0,100 & 1,390 & 1,26 & 23,50 \\ \hline
+        Voltage (V) & 240,84 & 3,24 & 223,20 & 241,01 & 254,15 & $-$0,33 & 0 \\ \hline
+        Intensity (A) & 4,628 & 4,444 & 0,200 & 2,600 & 48,400 & 1,85 & 0 \\ \hline
+        SM1 (Wh/phút) & 1,122 & 6,153 & 0 & 0 & 88 & 5,95 & 91,75 \\ \hline
+        SM2 (Wh/phút) & 1,299 & 5,822 & 0 & 0 & 80 & 7,09 & 70,11 \\ \hline
+        SM3 (Wh/phút) & 6,458 & 8,437 & 0 & 1 & 31 & 0,73 & 41,58 \\ \hline
+    \end{tabular}
+\end{table}
+
+Bảng~\ref{tab:describe} cho ba nhận xét. Thứ nhất, cả bảy biến có cùng 2.049.280 giá trị, ít hơn tổng số dòng đúng 25.979; điều này gợi ý các biến thiếu đồng thời (kiểm chứng ở Mục~\ref{sec:quality}). Thứ hai, công suất tác dụng lệch phải mạnh: trung bình 1,092 kW gần gấp đôi trung vị 0,602 kW, giá trị lớn nhất tới 11,122 kW. Không có phút nào bằng 0, nên hộ luôn có tải nền tối thiểu 0,076 kW. Thứ ba, ba công tơ phụ hoạt động gián đoạn: khu bếp bằng 0 ở 91,75\% số phút. Tính trên toàn bộ dữ liệu, ba công tơ phụ chỉ chiếm khoảng 48,8\% điện năng của hộ; phần còn lại thuộc các thiết bị không đo riêng.
+
+\subsection{Phân bố của các biến đo}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb01_gap.pdf}
+    \caption{Phân bố công suất tác dụng theo phút: histogram kèm KDE và biểu đồ hộp với râu 1,5$\cdot$IQR}
+    \label{fig:gap}
+\end{figure}
+
+Hình~\ref{fig:gap} cho thấy phân bố công suất lệch phải. Khoảng 17,1\% số phút nằm trong vùng tải nền 0,2--0,3 kW. Có 94.907 phút (4,63\%) vượt râu trên 3,358 kW của biểu đồ hộp; đây là các khoảng thời gian tiêu thụ cao kéo dài tới 11,122 kW. Đường KDE tràn nhẹ sang vùng âm là hiệu ứng làm trơn ở biên, không phải dữ liệu âm.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb01_bay_bien.pdf}
+    \caption{Histogram của bảy biến đo theo phút, trục tung thang logarit}
+    \label{fig:seven}
+\end{figure}
+
+Trong Hình~\ref{fig:seven}, công suất tác dụng và cường độ dòng điện có hình dạng gần như giống hệt nhau. Đây là dấu hiệu sớm của tương quan rất cao giữa hai biến. Điện áp có dạng chuông quanh 241 V. \code{Sub_metering_1} và \code{Sub_metering_2} dồn gần hết tại 0. \code{Sub_metering_3} có hai cụm tách biệt, 0--1 và 17--19 Wh/phút, phù hợp với thiết bị bật tắt theo bộ ổn nhiệt; đây là giả thuyết vì dữ liệu không cho biết thiết bị nào đang chạy.
+
+\subsection{Nhãn và phân bố nhãn}
+\label{sec:label}
+Nhãn của một giờ là trung bình công suất các phút có đo trong giờ đó nhân với 1 giờ:
+\begin{equation}
+    E_{\text{giờ}}\ [\text{kWh}] = \frac{1}{n}\sum_{i=1}^{n} P_i\ [\text{kW}] \times 1\ \text{h},
+    \label{eq:energy}
+\end{equation}
+và chỉ được tính khi giờ có ít nhất 54/60 phút đo; giờ thiếu nhiều hơn được để trống. Chuỗi theo giờ có 34.589 giờ, trong đó 34.143 giờ hợp lệ (98,71\%).
+
+Phần phân tích nhãn và quan hệ giữa các biến dưới đây chỉ dùng tập huấn luyện (nhãn trước 01/01/2010), để không dùng thông tin của tập kiểm tra khi ra quyết định. Trên tập này, nhãn có trung bình 1,100 kWh, trung vị 0,794 kWh, độ lệch chuẩn 0,928 kWh và skew 1,31.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb01_nhan.pdf}
+    \caption{Phân bố nhãn trên tập huấn luyện và theo giờ trong ngày, thứ trong tuần, tháng}
+    \label{fig:label}
+\end{figure}
+
+Hình~\ref{fig:label} cho thấy bốn đặc điểm của nhãn. Nhãn có hai đỉnh: đỉnh chính ở vùng tải nền khoảng 0,23 kWh và đỉnh thứ hai quanh 1,4 kWh.
+
+Theo giờ, trung vị thấp nhất lúc 3--4 giờ sáng (0,315 kWh) và cao nhất lúc 20 giờ (1,904 kWh). Khung 19--21 giờ có độ lệch chuẩn lớn nhất (1,10--1,18 kWh), nên là khung giờ khó dự báo nhất.
+
+Theo tuần và theo mùa, trung vị thứ Bảy (1,014 kWh) và Chủ nhật (0,904 kWh) cao hơn ngày thường, ví dụ thứ Hai 0,665 kWh. Tháng 12 cao nhất (1,398 kWh), còn tháng 8 thấp bất thường (0,289 kWh).
+
+Phân bố có đuôi phải: chỉ 2,26\% số giờ vượt râu trên 3,494 kWh. Đây là bài toán hồi quy nên không cân bằng lại dữ liệu, nhưng sai số ở các giờ đỉnh được theo dõi riêng.
+
+\subsection{Tương quan và tự tương quan}
+\label{sec:correlation}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb01_tuong_quan.pdf}
+    \caption{Ma trận tương quan Pearson và Spearman của các biến đo lấy trung bình theo giờ trên tập huấn luyện}
+    \label{fig:corr}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb01_acf.pdf}
+    \caption{Hàm tự tương quan của điện năng theo giờ, độ trễ 1--199 giờ}
+    \label{fig:acf}
+\end{figure}
+
+Hình~\ref{fig:corr} và Hình~\ref{fig:acf} cho bốn kết luận dùng trực tiếp khi xây dựng mô hình.
+
+Thứ nhất, cường độ dòng điện gây rò rỉ. Tương quan giữa \code{Global_intensity} và nhãn là 0,999 (Pearson) và 0,998 (Spearman), vì công suất xấp xỉ bằng điện áp nhân cường độ. Đại lượng này đo cùng lúc với nhãn nên không có tại thời điểm dự báo. Nhóm loại nó, cùng với \code{Voltage}.
+
+Thứ hai, tự tương quan giảm nhanh rồi tăng lại theo chu kỳ. Hệ số~\eqref{eq:acf} giảm từ 0,719 ở độ trễ 1 xuống 0,023 ở độ trễ 6, rồi tăng lại ở 24 giờ (0,433) và 168 giờ (0,465). Với $h \ge 6$, thông tin chủ yếu đến từ giá trị cùng giờ của ngày trước và tuần trước, không phải từ các giờ gần nhất.
+
+Thứ ba, quan hệ giữa giờ trong ngày và nhãn không đơn điệu: thấp ban đêm, tăng buổi sáng, đỉnh buổi tối. Mô hình tuyến tính cần mã hóa one-hot cho giờ; mô hình cây tự học được quan hệ này.
+
+Thứ tư, trong ba công tơ phụ, \code{Sub_metering_3} tương quan cao nhất với nhãn (0,687). Vì công tơ phụ cũng đo cùng lúc với nhãn, chỉ dùng được giá trị trễ của chúng. Điện áp tương quan âm với nhãn ($-0{,}375$): giờ tiêu thụ cao thường có điện áp thấp hơn.
+
+\subsection{Mùa vụ theo ngày và theo năm}
+\label{sec:seasonality}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb01_theo_ngay.pdf}
+    \caption{Điện năng theo ngày trên tập huấn luyện, kèm biểu đồ hộp theo thứ và theo tháng}
+    \label{fig:daily}
+\end{figure}
+
+Điện năng ngày là tổng 24 giờ; chỉ giữ các ngày đủ 24 giờ hợp lệ, nên 31 trên 1.442 ngày bị loại. Hình~\ref{fig:daily} cho thấy mùa vụ theo năm rõ rệt: trung vị tháng 12 (34,31 kWh/ngày) gấp khoảng 2,5 lần tháng 8 (13,79 kWh/ngày). Tự tương quan của chuỗi ngày ở độ trễ 364 ngày là 0,537.
+
+Chu kỳ tuần cũng xuất hiện ở mức ngày: tự tương quan ở độ trễ 7 ngày (0,554) cao hơn ở 6 ngày (0,499), và cuối tuần tiêu thụ cao hơn ngày thường. Nguyên nhân tháng 8 thấp, có thể là kỳ nghỉ hè, không kiểm chứng được từ dữ liệu.
+
+\section{Chất lượng dữ liệu và xử lý}
+\label{sec:quality}
+
+\subsection{Định lượng các vấn đề chất lượng}
+Bảng~\ref{tab:quality} tổng hợp kết quả kiểm tra chất lượng dữ liệu.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các vấn đề chất lượng dữ liệu đã định lượng}
+    \label{tab:quality}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.0cm}|}
+        \hline
+        \textbf{Vấn đề} & \textbf{Định lượng} & \textbf{Ảnh hưởng} \\ \hline
+        Sai định dạng & 155.874 ký tự ``?'' ở 6 cột số & Cột bị đọc thành chuỗi \\ \hline
+        Bản ghi trùng & 0 mốc thời gian trùng; 0 mốc bị thiếu trên lưới 1 phút & Không có \\ \hline
+        Giá trị thiếu & 25.979 dòng (1,252\%), cả 25.979 dòng thiếu đồng thời 7 biến & Mất thông tin ở các khoảng thiếu \\ \hline
+        Thiếu dạng khối & 71 khối liên tục; 6 khối dài hơn 1 ngày chiếm 94,9\% số phút thiếu; khối dài nhất 120,4 giờ từ 17/08/2010; 4 trong 6 khối dài thuộc năm 2010 & Không phù hợp nội suy; tập kiểm tra bị ảnh hưởng nhiều hơn \\ \hline
+        Ngoại lai (1,5$\cdot$IQR) & Công suất: 94.907 phút (4,63\%); \code{Sub_metering_1}: 8,25\% & Là các giờ tiêu thụ cao có thật \\ \hline
+        Tính hợp lý vật lý & 0 giá trị âm; 57 phút điện áp trên 253 V (0,003\%) & Không thấy giá trị phi vật lý \\ \hline
+        Nhất quán đơn vị & 0,05\% số phút có điện năng ``còn lại'' âm (nhỏ nhất $-2{,}4$ Wh/phút) & Rất nhỏ, có thể do làm tròn \\ \hline
+        Nguy cơ rò rỉ & Tương quan giữa công suất và $V \cdot I$ là 0,99909 & Loại \code{Global_intensity} \\ \hline
+        Mất cân bằng & 2,26\% số giờ huấn luyện vượt râu trên 3,494 kWh & Theo dõi sai số ở giờ đỉnh \\ \hline
+    \end{tabularx}
+\end{table}
+
+Điện năng ``còn lại'' ở dòng nhất quán đơn vị là phần điện năng của cả hộ không thuộc ba công tơ phụ, tính bằng công suất tác dụng nhân $1000/60$ rồi trừ ba công tơ phụ. Giá trị âm rất hiếm và nhỏ, nên hai cách đo nhất quán với nhau.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb01_thieu_theo_ngay.pdf}
+    \caption{Tỷ lệ phút thiếu dữ liệu theo ngày}
+    \label{fig:missing}
+\end{figure}
+
+Hình~\ref{fig:missing} cho thấy dữ liệu thiếu không rải rác từng phút mà tập trung thành các khối kéo dài nhiều ngày. Dữ liệu không cho biết nguyên nhân, nên không kiểm tra được cơ chế thiếu có phải MCAR hay không~\cite[mục 1.2]{vanbuuren2018flexible}. Nguyên nhân có thể là thiết bị ghi bị ngắt. Với các khối thiếu kéo dài nhiều ngày, nội suy không dùng được.
+
+\subsection{Phương án xử lý}
+Bảng~\ref{tab:treatment} nêu cách xử lý từng vấn đề và lý do lựa chọn.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Phương án xử lý các vấn đề chất lượng dữ liệu}
+    \label{tab:treatment}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Vấn đề} & \textbf{Cách xử lý} & \textbf{Lý do} \\ \hline
+        Ký tự ``?'' & Đọc là giá trị thiếu, ép kiểu số thực & ``?'' là ký hiệu thiếu của nguồn; không thay bằng 0 vì hộ luôn có tải nền \\ \hline
+        Thiếu ở nhãn & Tổng hợp theo giờ; giờ có dưới 54 phút đo để trống; không nội suy, không xóa dòng & Nội suy qua khối thiếu dài tới 5 ngày sẽ tạo nhãn giả. Giữ lưới giờ đầy đủ để phép dịch $k$ dòng luôn đúng $k$ giờ \\ \hline
+        Thiếu ở đặc trưng & Điền trung vị trong Pipeline với mô hình tuyến tính và Random Forest; XGBoost tự xử lý & Trung vị ít bị kéo bởi giờ đỉnh hơn trung bình khi phân bố lệch phải \\ \hline
+        Ngoại lai & Giữ nguyên & Không có giá trị âm hay vượt ngưỡng vật lý; giờ tiêu thụ cao là đối tượng cần dự báo \\ \hline
+        Rò rỉ & Loại \code{Global_intensity} và \code{Voltage} & Đo cùng lúc với nhãn, không biết được tại thời điểm dự báo \\ \hline
+        Mất cân bằng & Không sinh mẫu nhân tạo & Sinh mẫu phá vỡ cấu trúc thời gian; thay bằng phân tích sai số theo giờ và ở giờ đỉnh \\ \hline
+    \end{tabularx}
+\end{table}
+
+Ngưỡng 54/60 phút ít ảnh hưởng tới kết quả. Đổi ngưỡng từ 60 xuống 1 phút chỉ làm số giờ hợp lệ thay đổi 83 giờ (từ 34.085 lên 34.168), vì phần lớn giờ thiếu là thiếu trọn vẹn: 421 giờ không có phút nào. Ngưỡng 54 phút giữ thêm 58 giờ so với ngưỡng 60 mà vẫn bảo đảm nhãn được tính trên ít nhất 90\% thời gian của giờ.
+
+\subsection{So sánh trước và sau xử lý}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Công suất theo phút trước xử lý và điện năng theo giờ sau xử lý}
+    \label{tab:before_after}
+    \small
+    \begin{tabular}{|l|r|r|}
+        \hline
+        \textbf{Chỉ số} & \textbf{Trước: công suất theo phút (kW)} & \textbf{Sau: điện năng theo giờ (kWh)} \\ \hline
+        Số dòng & 2.075.259 & 34.589 \\ \hline
+        Số dòng thiếu (tỷ lệ) & 25.979 (1,252\%) & 446 (1,289\%) \\ \hline
+        Trung bình & 1,092 & 1,092 \\ \hline
+        Độ lệch chuẩn & 1,057 & 0,898 \\ \hline
+        Trung vị & 0,602 & 0,803 \\ \hline
+        Min / Max & 0,076 / 11,122 & 0,124 / 6,561 \\ \hline
+        Skew & 1,79 & 1,30 \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb01_truoc_sau.pdf}
+    \caption{Phân bố trước và sau xử lý, và đoạn chứa khối thiếu dài nhất tháng 8/2010}
+    \label{fig:before_after}
+\end{figure}
+
+Theo Bảng~\ref{tab:before_after}, trung bình giữ nguyên 1,092, tức điện năng được bảo toàn khi gộp theo giờ. Độ lệch chuẩn giảm 15\%, giá trị lớn nhất giảm từ 11,122 xuống 6,561 và skew giảm từ 1,79 xuống 1,30, do các đỉnh kéo dài vài phút được trung bình hóa trong giờ. Hình~\ref{fig:before_after} cho thấy khối thiếu tháng 8/2010 được để trống thay vì nối bằng một đoạn thẳng giả.
+
+\section{Xây dựng đặc trưng}
+\label{sec:features}
+
+\subsection{Bộ đặc trưng ban đầu}
+Bộ đặc trưng ban đầu (BASE) gồm 21 đặc trưng chọn theo kết quả khảo sát (Bảng~\ref{tab:features}).
+
+Chín đặc trưng trễ $y_{t-k}$ với $k \in \{0, 1, 2, 3, 5, 11, 23, 47, 167\}$ phủ vài giờ gần nhất và các mốc chu kỳ ngày, tuần. Vì $y_t$ là giờ kết thúc tại $t$, độ trễ $k = 23$ là cùng giờ của ngày trước so với thời điểm gốc, còn $k = 167$ là cùng giờ của tuần trước.
+
+Hai đặc trưng cùng giờ của mục tiêu, $y_{t+h-24}$ và $y_{t+h-168}$, căn theo thời điểm mục tiêu thay vì thời điểm gốc. Với $h = 24$, $y_{t+h-24}$ trùng với $y_t$. Đây cũng là đầu vào của SNaive24 và SNaive168, nên mô hình học máy luôn có thông tin của mô hình cơ sở.
+
+Sáu đặc trưng cửa sổ trượt là trung bình và độ lệch chuẩn của 3, 24 và 168 giờ gần nhất, kết thúc tại $t$. Chúng mô tả mức nền và độ biến động gần đây. Bốn đặc trưng lịch là giờ, thứ, tháng và cờ cuối tuần của thời điểm mục tiêu $t+h$.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các nhóm đặc trưng}
+    \label{tab:features}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Nhóm} & \textbf{Đặc trưng} & \textbf{Căn cứ} \\ \hline
+        \multicolumn{3}{|l|}{\textit{Bộ ban đầu BASE (21)}} \\ \hline
+        Trễ (9) & $y_{t-k}$, $k \in \{0,1,2,3,5,11,23,47,167\}$ & Tự tương quan cao ở vài giờ gần nhất và ở 24, 168 giờ (Hình~\ref{fig:acf}) \\ \hline
+        Cùng giờ mục tiêu (2) & $y_{t+h-24}$, $y_{t+h-168}$ & Chu kỳ ngày và tuần \\ \hline
+        Cửa sổ trượt (6) & Trung bình và độ lệch chuẩn của 3, 24, 168 giờ gần nhất, kết thúc tại $t$ & Mức nền và độ biến động gần đây \\ \hline
+        Lịch (4) & Giờ, thứ, tháng, cờ cuối tuần của $t+h$ & Mùa vụ theo giờ, tuần, năm (Hình~\ref{fig:label}, \ref{fig:daily}) \\ \hline
+        \multicolumn{3}{|l|}{\textit{Nhóm bổ sung}} \\ \hline
+        Công tơ phụ (6) & Điện năng của ba công tơ phụ tại $t$ và $t-1$ & Chu trình giặt, đun nước thường kéo dài quá một giờ \\ \hline
+        Ngày lễ (2) & Cờ ngày lễ và cờ ngày liền kề ngày lễ của ngày mục tiêu & Ngày lễ giữa tuần bị coi như ngày làm việc \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsection{Đặc trưng bổ sung}
+Hai nhóm bổ sung được đề xuất sau khi phân tích hạn chế của mô hình ban đầu (Mục~\ref{sec:limitations}).
+
+Nhóm công tơ phụ gồm điện năng theo giờ của khu bếp, phòng giặt và nhóm bình nước nóng, điều hòa, tại $t$ và $t-1$. Nhóm này cho biết thiết bị nào vừa chạy. Phần điện năng còn lại không được thêm, vì nó bằng điện năng tổng trừ ba công tơ phụ nên đã nằm trong các đặc trưng hiện có.
+
+Nhóm ngày lễ gồm cờ ngày lễ của ngày mục tiêu và cờ ngày liền kề ngày lễ (trước hoặc sau một ngày). Lịch ngày lễ của Pháp lấy từ thư viện holidays. Lịch này biết trước nên dùng được cho thời điểm mục tiêu.
+
+Ghép các nhóm này với BASE cho ba bộ: SUB (BASE và công tơ phụ, 27 đặc trưng), HOL (BASE và ngày lễ, 23 đặc trưng) và ALL (cả hai, 29 đặc trưng).
+
+\subsection{Kiểm tra rò rỉ của đặc trưng}
+Mọi đặc trưng chỉ dùng dữ liệu đến thời điểm gốc $t$, trừ lịch và ngày lễ là thông tin biết trước về thời điểm mục tiêu. Notebook kiểm tra trực tiếp điều này cho cả bốn bộ đặc trưng. Thay mọi giá trị sau một mốc $T$ bằng một giá trị vô lý, rồi tính lại đặc trưng: các đặc trưng tại mọi $t \le T$ không đổi.
+
+Các giá trị bị thiếu được giữ nguyên trên lưới giờ. Một đặc trưng trễ rơi vào khối thiếu cũng bị thiếu, và được xử lý ở bước tiền xử lý của từng mô hình (Bảng~\ref{tab:treatment}).
+
+\section{Các mô hình và cấu hình}
+\label{sec:algorithms}
+
+\subsection{Lý do lựa chọn mô hình}
+Bài toán là hồi quy trên dữ liệu dạng bảng, với khoảng 15--24 nghìn mẫu huấn luyện mỗi fold và có giá trị thiếu sau các khối mất dữ liệu. Khảo sát cho thấy ba đặc điểm chi phối việc chọn mô hình. Nhãn phụ thuộc mạnh và gần như tuyến tính vào vài giờ gần nhất. Mức tiêu thụ thay đổi theo giờ, thứ, tháng theo cách phi tuyến và có tương tác: đỉnh buổi tối mùa đông khác hẳn buổi tối mùa hè. Phân bố nhãn lệch phải với các đỉnh đột biến.
+
+Hồi quy tuyến tính là mô hình học máy đơn giản nhất. Nó khai thác tốt đặc điểm thứ nhất nhưng không biểu diễn được tương tác. Phần sai số mà hai mô hình cây giảm thêm so với nó là phần đến từ quan hệ phi tuyến.
+
+Random Forest là mô hình phi tuyến chuẩn để so sánh. Nó tự học tương tác giữa lịch và mức tiêu thụ gần đây, không cần chuẩn hóa và ít nhạy với siêu tham số.
+
+XGBoost được chọn vì hai lý do. Thuật toán học cách xử lý giá trị thiếu ở mỗi nút~\cite{chen2016xgboost}, nên nhóm không cần điền khuyết các đặc trưng trễ sau khối mất dữ liệu. Các mô hình cây như XGBoost thường tốt hơn mạng nơ-ron sâu trên dữ liệu dạng bảng cỡ vừa~\cite{grinsztajn2022why}. Nghiên cứu đó không xét chuỗi thời gian, nên đây chỉ là căn cứ tham khảo.
+
+Bốn mô hình cơ sở Mean, Naive, SNaive24 và SNaive168~\eqref{eq:baselines} là mốc so sánh. Ridge và Voting chỉ được thêm ở bước cải tiến, để kiểm chứng hai giả thuyết rút ra từ phân tích hạn chế (Mục~\ref{sec:limitations}).
+
+\subsection{Cấu hình và không gian tìm kiếm}
+Bảng~\ref{tab:algorithms} nêu tiền xử lý, cấu hình ban đầu và không gian tìm kiếm của các mô hình học máy.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Tiền xử lý, cấu hình ban đầu và không gian tìm kiếm siêu tham số}
+    \label{tab:algorithms}
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \textbf{Mô hình} & \textbf{Tiền xử lý} & \textbf{Cấu hình ban đầu} & \textbf{Không gian tìm kiếm} \\ \hline
+        Linear Regression, Ridge & One-hot giờ, thứ, tháng; điền trung vị, chuẩn hóa z-score & Không có siêu tham số & Ridge: 11 giá trị $\alpha$ từ 0,01 đến 1000 (thang logarit), tìm kiếm lưới \\ \hline
+        Random Forest & Điền trung vị & 300 cây; tối thiểu 5 mẫu ở lá; xét 50\% đặc trưng mỗi lần tách & 20 cấu hình ngẫu nhiên; mẫu ở lá $\{1, 2, 5, 10, 20, 50\}$; tỉ lệ đặc trưng $\{0{,}2; 0{,}33; 0{,}5; 0{,}7; 1\}$; độ sâu $\{12, 20, \infty\}$ \\ \hline
+        XGBoost & Không & 400 cây; tốc độ học 0,05; độ sâu 6; trọng số tối thiểu ở lá 5; lấy mẫu 80\% dòng và 80\% cột & 30 cấu hình ngẫu nhiên; số cây $\{200, 400, 800\}$; tốc độ học $\{0{,}01; 0{,}03; 0{,}05; 0{,}1\}$; độ sâu $\{3, \dots, 6, 8\}$; trọng số ở lá $\{1, 5, 10, 20\}$; tỉ lệ dòng $\{0{,}6; 0{,}8; 1\}$; tỉ lệ cột $\{0{,}5; 0{,}7; 0{,}9; 1\}$; phạt L2 $\{0{,}1; 1; 10\}$ \\ \hline
+        Voting & Như hai mô hình thành phần & Trung bình Random Forest và XGBoost đã tối ưu & Không \\ \hline
+    \end{tabularx}
+\end{table}
+
+Cấu hình ban đầu được cố định ở các giá trị phổ biến, không chọn theo kết quả kiểm định, để tách riêng tác động của việc tối ưu. Không gian tìm kiếm được đặt quanh các giá trị này. Random Forest có ít lần thử hơn XGBoost vì có ít siêu tham số hơn và mỗi lần huấn luyện lâu hơn. Mọi mô hình dùng seed 42.
+
+\subsection{Đường ống tiền xử lý}
+Các bước tiền xử lý được gộp với mô hình thành một Pipeline của scikit-learn~\cite{pedregosa2011scikit}. Với mô hình tuyến tính, Pipeline mã hóa one-hot các biến lịch, điền trung vị rồi chuẩn hóa z-score~\eqref{eq:zscore} các đặc trưng số. Với Random Forest, Pipeline chỉ điền trung vị. XGBoost nhận dữ liệu trực tiếp.
+
+Pipeline chỉ được khớp trên dữ liệu huấn luyện. Với $h = 1$, giá trị học được cho đặc trưng $y_t$ là trung vị 0,7939, trung bình 1,1002 và độ lệch chuẩn 0,9278 kWh.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb02_chuan_hoa.pdf}
+    \caption{Phân bố của đặc trưng $y_t$ trên tập huấn luyện trước và sau tiền xử lý}
+    \label{fig:scaling}
+\end{figure}
+
+Sau tiền xử lý, số giá trị thiếu ở cả hai tập về 0. Trên tập huấn luyện, các đặc trưng số có trung bình 0 và độ lệch chuẩn 1. Trên tập kiểm tra, trung bình khoảng $-0{,}04$ và độ lệch chuẩn khoảng 0,84, vì năm 2010 tiêu thụ thấp và ít biến động hơn giai đoạn huấn luyện. Điều này cho thấy tập kiểm tra không được dùng để học tham số chuẩn hóa. Hình~\ref{fig:scaling} cho thấy chuẩn hóa chỉ dịch và co giãn trục, không đổi hình dạng phân bố.
+
+Để minh họa rò rỉ, nhóm so sánh với cách khớp trên toàn bộ dữ liệu. Trung bình học được của $y_t$ giảm từ 1,1004 xuống 1,0916 và độ lệch chuẩn giảm khoảng 0,03. Thông tin của năm 2010 khi đó đã lọt vào tham số chuẩn hóa.
+
+\section{Quy trình thực nghiệm}
+\label{sec:protocol}
+
+\subsection{Chia dữ liệu theo thời gian}
+Dữ liệu được chia theo thời điểm mục tiêu $t+h$, không xáo trộn. Mẫu có nhãn trước 01/01/2010 thuộc tập huấn luyện, từ 01/01/2010 thuộc tập kiểm tra. Chia theo thời điểm mục tiêu thay vì thời điểm gốc bảo đảm không nhãn nào của năm 2010 lọt vào tập huấn luyện, kể cả khi $h = 24$.
+
+Với $h = 1$, tập huấn luyện có 26.523 mẫu (nhãn từ 16/12/2006 đến 31/12/2009, 77,7\%) và tập kiểm tra có 7.620 mẫu (từ 01/01/2010 đến 26/11/2010, 22,3\%). Tập kiểm tra được giữ riêng: không dùng để khảo sát, chọn đặc trưng hay chọn mô hình.
+
+\subsection{Kiểm định chéo theo thời gian}
+Trên tập huấn luyện, nhóm dùng TimeSeriesSplit với 5 fold. Mỗi phần kiểm định dài 2.160 giờ (90 ngày), và khoảng đệm giữa hai phần là 168 giờ (Bảng~\ref{tab:folds}, Hình~\ref{fig:folds}).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Các fold kiểm định chéo với $h = 1$ (phần huấn luyện bắt đầu từ 16/12/2006)}
+    \label{tab:folds}
+    \small
+    \begin{tabular}{|c|r|c|r|c|}
+        \hline
+        \textbf{Fold} & \textbf{Mẫu huấn luyện} & \textbf{Huấn luyện đến} & \textbf{Mẫu kiểm định} & \textbf{Khoảng kiểm định} \\ \hline
+        1 & 15.555 & 27/09/2008 & 2.160 & 04/10/2008 -- 02/01/2009 \\ \hline
+        2 & 17.715 & 26/12/2008 & 2.160 & 02/01/2009 -- 03/04/2009 \\ \hline
+        3 & 19.875 & 27/03/2009 & 2.160 & 03/04/2009 -- 04/07/2009 \\ \hline
+        4 & 22.035 & 27/06/2009 & 2.160 & 04/07/2009 -- 02/10/2009 \\ \hline
+        5 & 24.195 & 25/09/2009 & 2.160 & 03/10/2009 -- 31/12/2009 \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/nb02_fold.pdf}
+    \caption{Sơ đồ 5 fold TimeSeriesSplit và tập kiểm tra}
+    \label{fig:folds}
+\end{figure}
+
+Các phần kiểm định có cùng kích thước, nối tiếp và không chồng nhau; phần huấn luyện mở rộng thêm 2.160 mẫu mỗi fold. Khoảng đệm bảo đảm nhãn của các mẫu huấn luyện cuối không trùng thời gian với nhãn của các mẫu kiểm định đầu khi $h \le 24$. Các phần kiểm định rơi vào các mùa khác nhau, nên độ lệch chuẩn giữa các fold phản ánh cả mùa vụ.
+
+Ở mỗi fold, Pipeline được khớp lại chỉ trên phần huấn luyện của fold đó. Mọi mô hình được chấm trên cùng một tập mẫu: bỏ các giờ mà mô hình cơ sở thiếu giá trị quá khứ, còn 2.080--2.160 mẫu mỗi fold. Với mỗi mô hình, nhóm ghi MAE, RMSE, MAPE trên phần kiểm định và MAE trên phần huấn luyện, rồi báo cáo trung bình $\pm$ độ lệch chuẩn qua 5 fold.
+
+\subsection{Các bước thực nghiệm và quy tắc chọn}
+Thực nghiệm đi theo dạng ablation (Mục~\ref{sec:eval_theory}) qua bốn bước, mỗi bước chỉ thay đổi một yếu tố so với bước trước:
+\begin{itemize}
+    \item A0: bộ đặc trưng BASE, cấu hình ban đầu;
+    \item A1: thay BASE bằng bộ đặc trưng tốt nhất trong SUB, HOL, ALL;
+    \item A2: tối ưu siêu tham số theo~\eqref{eq:hpo} trên cùng 5 fold, thay Linear Regression bằng Ridge;
+    \item A3: tổ hợp Voting của Random Forest và XGBoost đã tối ưu.
+\end{itemize}
+
+Trước khi chạy, nhóm chốt hai quy tắc chọn. Bộ đặc trưng ở bước A1 là bộ có MAE thấp nhất khi lấy trung bình qua ba mô hình và bốn tầm dự báo. Mô hình cuối là mô hình có MAE kiểm định chéo thấp nhất trong các bước A2 và A3 ở mỗi $h$; nếu Voting tốt hơn mô hình đơn tốt nhất dưới 1\% thì chọn mô hình đơn. Ngưỡng 1\% phản ánh việc tổ hợp tốn thời gian huấn luyện gấp nhiều lần và khó diễn giải hơn.
+
+Cấu hình cuối được ghi ra file. Sau đó mô hình được huấn luyện lại trên toàn bộ tập huấn luyện và đánh giá một lần trên tập kiểm tra năm 2010.
